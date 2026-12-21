@@ -130,7 +130,10 @@ function process_attack(ac, dc)
     -- loop to spawn attackers
     local grid = paths[atk_camp][def_camp];
     for i=1,5 do
-        eq.spawn2(attackers[atk_race], grid, 0, locs[atk_camp][i][1], locs[atk_camp][i][2], locs[atk_camp][i][3], locs[atk_camp][i][4])
+        local attacker = eq.spawn2(attackers[atk_race], grid, 0, locs[atk_camp][i][1], locs[atk_camp][i][2], locs[atk_camp][i][3], locs[atk_camp][i][4])
+		if (attacker.valid) then
+    		attacker:SetRunning(true);
+		end
     end
     
     -- check whether to spawn defenders and do it if necessary
