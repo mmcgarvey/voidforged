@@ -20,6 +20,7 @@
 #include "titles.h"
 #include "dynamic_items.h"
 #include "nms_paragon.h"
+#include "nms_runewords.h"
 
 struct InventoryWhere { };
 
@@ -1742,6 +1743,18 @@ bool Lua_Client::PutItemInInventory(int slot_id, Lua_ItemInst inst) {
 	Lua_Safe_Call_Bool();
 	EQ::ItemInstance *rinst = inst;
 	return self->PutItemInInventory(slot_id, *rinst, true);
+}
+
+bool Lua_Client::RuneBind(Lua_ItemInst ring, uint32 loose_rune_id) {
+	Lua_Safe_Call_Bool();
+	EQ::ItemInstance *inst = ring;
+	return NmsRuneWordsBind(self, inst, loose_rune_id);
+}
+
+int Lua_Client::RuneUnbind(Lua_ItemInst ring) {
+	Lua_Safe_Call_Int();
+	EQ::ItemInstance *inst = ring;
+	return NmsRuneWordsUnbind(self, inst);
 }
 
 bool Lua_Client::PushItemOnCursor(Lua_ItemInst inst) {
@@ -4221,6 +4234,8 @@ luabind::scope lua_register_client() {
 	.def("Popup", (void(Lua_Client::*)(const char*,const char*,uint32,uint32,uint32,uint32,const char*,const char*))&Lua_Client::Popup)
 	.def("Popup", (void(Lua_Client::*)(const char*,const char*,uint32,uint32,uint32,uint32,const char*,const char*,uint32))&Lua_Client::Popup)
 	.def("PushItemOnCursor", (bool(Lua_Client::*)(Lua_ItemInst))&Lua_Client::PushItemOnCursor)
+	.def("RuneBind", (bool(Lua_Client::*)(Lua_ItemInst,uint32))&Lua_Client::RuneBind)
+	.def("RuneUnbind", (int(Lua_Client::*)(Lua_ItemInst))&Lua_Client::RuneUnbind)
 	.def("PutItemInInventory", (bool(Lua_Client::*)(int,Lua_ItemInst))&Lua_Client::PutItemInInventory)
 	.def("QuestReadBook", (void(Lua_Client::*)(const char *,int))&Lua_Client::QuestReadBook)
 	.def("QuestReward", (void(Lua_Client::*)(Lua_Mob))&Lua_Client::QuestReward)

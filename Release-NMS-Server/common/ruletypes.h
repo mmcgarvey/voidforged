@@ -1396,6 +1396,21 @@ RULE_INT(Custom,    VaultResonanceSpell,					44690, "Spell id of the Vault Reson
 
 RULE_CATEGORY_END()
 
+RULE_CATEGORY(RuneWords)
+RULE_BOOL(RuneWords,   RuneEnabled,				false, "Rune Words (zone/nms_runewords.cpp): an A rune counts what the wearer does, a B rune in the same ring fires when the count fills. Off = nothing counts or fires, !runes falls through")
+RULE_INT(RuneWords,    RuneMinStatus,			0, "Only accounts at or above this status get rune words (80 = GM-only testing)")
+RULE_INT(RuneWords,    RuneFirstItemID,			983000, "First rune item id: id = this + (rune - 1) * 4 + (quality - 1) * 2 + bound; runes 1-20 = A, 21-40 = B")
+RULE_INT(RuneWords,    RuneAugTypeA,			28, "Augment type of the Rune A ring socket and bound A runes")
+RULE_INT(RuneWords,    RuneAugTypeB,			29, "Augment type of the Rune B ring socket and bound B runes")
+RULE_INT(RuneWords,    RuneCooldownSeconds,		30, "Seconds between fires of one word, unless its B rune's nms_rune_words.cooldown_seconds is set")
+RULE_INT(RuneWords,    RuneHeldFireSeconds,		60, "How long a charged enemy-target effect waits for an enemy before it is lost")
+RULE_REAL(RuneWords,   RuneUnitsPerStep,		2.0, "Game units counted as one step (Wayfarer)")
+RULE_REAL(RuneWords,   RuneMaxJumpUnits,		200.0, "Moves larger than this in one second (gate, port, summon) don't count as walking")
+RULE_INT(RuneWords,    RuneLowHealthPct,		35, "Health line for Desperation")
+RULE_STRING(RuneWords, RuneExcludedNPCs,		"1200080-1200085", "npc_types ids (comma list, ranges with -) that never feed a rune: arena parse dummies")
+RULE_BOOL(RuneWords,   RuneDebug,				false, "Tell the wearer each time a word fires")
+RULE_CATEGORY_END()
+
 #undef RULE_CATEGORY
 #undef RULE_INT
 #undef RULE_REAL

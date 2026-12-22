@@ -418,6 +418,8 @@ public:
 	Lua_Raid GetRaid();
 	bool PutItemInInventory(int slot_id, Lua_ItemInst inst);
 	bool PushItemOnCursor(Lua_ItemInst inst);
+	bool RuneBind(Lua_ItemInst ring, uint32 loose_rune_id);
+	int RuneUnbind(Lua_ItemInst ring);
 	Lua_Inventory GetInventory();
 	void SendItemScale(Lua_ItemInst inst);
 	void QueuePacket(Lua_Packet app);

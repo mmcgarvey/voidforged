@@ -110,7 +110,8 @@
     {"block": 1400, "name": "Mantle",  "look_item": 1005,  "stat_multiplier": 0.6},
     {"block": 1500, "name": "Cloak",   "look_item": 1006,  "stat_multiplier": 0.6},
     {"block": 1600, "name": "Girdle",  "look_item": 1007,  "stat_multiplier": 0.4, "fields": {"haste": 68}},
-    {"block": 1700, "name": "Ring",    "look_item": 1454,  "stat_multiplier": 0.4}
+    {"block": 1700, "name": "Ring",    "look_item": 1454,  "stat_multiplier": 0.4,
+     "fields": {"augslot3type": 28, "augslot3visible": 1, "augslot4type": 29, "augslot4visible": 1}}
   ],
 
   "_custom_spells": "Server-side rows (never shown on an item, so the client spell file is untouched). copy = an existing spell row; effects = {slot: [effect id, base value, limit value, max, formula]} overrides (max and formula optional, default 0 and the copied formula; a limit can be another custom spell key, for trigger effects); set = {spells_new column: value} for plain columns (buffduration, buffdurationformula); values scale where noted in the notes. The raid_* spells (44600-44679) are the raid augment focus ranks, one per raid tier, and are in the client spell file; 44761-44784 are the raid augment proc ranks (Legendary fragment procs, Time Siphon); 44800-44824 are the Monk 9-piece Flurry of Kicks chain (5 kicks per tier: each kick is a Flying Kick SkillAttack and, for kicks 1-4, an ApplyEffect chance to cast the next kick; user 2026-11-24, in the client spell file); 44870-44884 are the Berserker 9-piece Void Rage proc (per tier: a self trigger spell that picks, with one roll, the 1-tick or the 2-tick +melee damage buff; user 2026-12-10 from xereau, in the client spell file).",

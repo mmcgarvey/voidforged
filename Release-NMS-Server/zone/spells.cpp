@@ -108,6 +108,7 @@ Copyright (C) 2001-2002 EQEMu Development Team (http://eqemu.org)
 #include "water_map.h"
 #include "nms_weapon_procs.h"
 #include "nms_vault.h"
+#include "nms_runewords.h"
 
 extern Zone         *zone;
 extern volatile bool is_zone_loaded;
@@ -2658,6 +2659,9 @@ bool Mob::SpellFinished(uint16 spell_id, Mob *spell_target, CastingSlot slot, in
 						uint32 inventory_slot, int16 resist_adjust, bool isproc, int level_override,
 						uint32 timer, uint32 timer_duration, bool from_casted_spell, uint32 aa_id)
 {
+	NmsRuneWordsCastScope rune_words_cast(
+		this, spell_id, slot == CastingSlot::Discipline || slot == CastingSlot::AltAbility, isproc, from_casted_spell
+	);
 	Mob *ae_center = nullptr;
 
 	if(!IsValidSpell(spell_id))
@@ -5180,6 +5184,8 @@ bool Mob::SpellOnTarget(
 		safe_delete(action_packet);
 		return false;
 	}
+
+	NmsRuneWordsOnSpellLanded(this, spelltar, spell_id);
 
 	//Check SE_Fc_Cast_Spell_On_Land SPA 481 on target, if hit by this spell and Conditions are Met then target will cast the specified spell.
 	if (spelltar) {

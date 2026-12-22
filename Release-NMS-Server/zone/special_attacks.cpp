@@ -27,6 +27,7 @@
 #include "npc.h"
 #include "bot.h"
 #include "aa.h"
+#include "nms_runewords.h"
 
 #include <string.h>
 
@@ -587,6 +588,10 @@ void Client::OPCombatAbility(const CombatAbility_Struct *ca_atk, bool is_riposte
 		return;
 	}
 	DeleteEntityVariable("auto_skill");
+
+	if (!is_riposte) {
+		NmsRuneWordsOnCombatAbility(this, GetTarget());
+	}
 
 	int reuse_time     = 0;
 	int haste          = GetHaste() - 100;

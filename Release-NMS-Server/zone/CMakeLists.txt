@@ -101,6 +101,7 @@ SET(zone_sources
     tasks.cpp
     titles.cpp
     nms_waypoints.cpp
+    nms_runewords.cpp
     nms_vault.cpp
     nms_weapon_procs.cpp
     nms_loot_offers.cpp
@@ -154,6 +155,7 @@ SET(zone_headers
     doors.h
     dialogue_window.h
     dynamic_items.h
+    nms_runewords.h
     nms_vault.h
     nms_weapon_procs.h
     nms_weapon_procs_ids.h

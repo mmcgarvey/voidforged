@@ -38,6 +38,7 @@
 #include "queryserv.h"
 #include "../common/json/json.hpp"
 #include "nms_loot_offers.h"
+#include "nms_runewords.h"
 
 #include <chrono>
 #include <random>
@@ -1691,6 +1692,10 @@ void Corpse::LootCorpseItem(Client *c, const EQApplicationPacket *app)
 
 		if (!IsPlayerCorpse() && c) {
 			c->CheckItemDiscoverability(inst->GetID());
+		}
+
+		if (!IsPlayerCorpse()) {
+			NmsRuneWordsOnLoot(c, this);
 		}
 
 		if (zone->adv_data) {

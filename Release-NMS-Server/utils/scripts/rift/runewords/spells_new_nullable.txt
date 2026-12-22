@@ -1,0 +1,1 @@
+name,player_1,teleport_zone,you_cast,other_casts,cast_on_you,cast_on_other,spell_fades,typedescnum,effectdescnum,pcnpc_only_flag,cast_not_standing,nimbuseffect,suspendable,songcap,field203,field204,field206,spellgroup,field209,field210,allowrest,field215,field216,field217,maxtargets,field220,field221,field222,field223,persistdeath

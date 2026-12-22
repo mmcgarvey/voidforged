@@ -334,3 +334,17 @@ Staged, not installed. Ids checked against repo SQL/scripts; live read-only chec
 | spells_new (client) | 44905-44911 | 3 lure buffs + 4 era illusions |
 | titles (title_set) | 300500-300509 | Angler, Tearcatcher, Leviathan Crew, Keeper + 6 page titles |
 | data buckets | vf_angling_* | tickets, fish log, boards, claims |
+
+## Reserved id blocks: Rune Words (Severed Thread loot layer; phase 1 code + phase 2 content staged 2026-12-21)
+
+Checked free on live 2026-12-21 (read-only SELECTs). User 12-21: C++ engine, rings only (2 words max), works everywhere incl. rifts + Hold the Line; drop/quest split TBD.
+
+| Table | Ids | Use |
+| --- | --- | --- |
+| items | 983000-983159 (983160-983199 spare) | 40 runes x Lesser/Greater x Loose (tradeable) / Bound (no-trade twin), level 65. Staged 12-21 step 66 |
+| spells_new (client) | 44930-44967 used, 44968-44979 spare | 19 B effects x Lesser/Greater (Packcaller is a swarm pet, no spell). Staged 12-21 Sunday step 66_rune_words |
+| db_str type 6 | 1144930-1144967 | B effect descriptions |
+| npc_types | 1210500-1210502 (to 1210509 spare) | 1210500 Runescribe (race 10411, thevoida 85,6, spawngroup 1210500, staged 12-21); 1210501 a_rune_wolf, 1210502 a_greater_rune_wolf (copies of SumDireWolf 676, staged step 66) |
+| aug types | 27 loose (fits no slot), 28 Rune A, 29 Rune B | no live item uses bits 27-29 (type 30 is in use). Tier rings 941701-961716: socket 3 = 28, socket 4 = 29 |
+| tables / buckets | nms_rune_words, nms_rune_drops; buckets rw_cd_*, rw_first_<zone>_<Name>, rw_quest_<key> | phase 4 drop sources + quest reward claims (staged 12-21) |
+| data buckets | rw_cd_* | per-word cooldowns |

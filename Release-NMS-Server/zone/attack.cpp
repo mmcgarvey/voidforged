@@ -41,6 +41,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 
 #include "bot.h"
 #include "nms_vault.h"
+#include "nms_runewords.h"
 #include "nms_loot_offers.h"
 #include "nms_weapon_procs.h"
 #include "nms_paragon.h"
@@ -2979,6 +2980,9 @@ bool NPC::Death(Mob* killer_mob, int64 damage, uint16 spell, EQ::skills::SkillTy
 		// upgrading and announcing them promised loot nobody got. The personal rolls get their own upgrade roll.
 		const bool nms_loot_empties_corpse = NmsLootOfferEmptiesCorpse(nms_loot_credit);
 
+		// Rune Words drops (nms_rune_drops): plain corpse items (no lootdrop id), so personal loot leaves them be.
+		NmsRuneWordsOnDeath(nms_loot_credit, this);
+
 		if (database.LootBuffEnabled()) {
 			for (LootItem* item : m_loot_items) {
 				if (item != nullptr && !(nms_loot_empties_corpse && item->lootdrop_id)) {
@@ -3300,6 +3304,7 @@ bool NPC::Death(Mob* killer_mob, int64 damage, uint16 spell, EQ::skills::SkillTy
 		const auto& v = give_exp_client->GetRaidOrGroupOrSelf(true);
 		for (const auto& m : v) {
 			m->CastToClient()->RecordKilledNPCEvent(this);
+			NmsRuneWordsOnKill(m->CastToClient(), this);
 
 			if (parse->HasQuestSub(GetNPCTypeID(), EVENT_KILLED_MERIT)) {
 				parse->EventNPC(EVENT_KILLED_MERIT, this, m, "killed", 0);
@@ -4431,6 +4436,10 @@ void Mob::CommonDamage(Mob* attacker, int64 &damage, const uint16 spell_id, cons
 			AddToHateList(attacker, 0, damage, true, false, iBuffTic, spell_id);
 	}
 
+	if (damage < 0) {
+		NmsRuneWordsOnAvoid(attacker, this, damage);
+	}
+
 	bool died = false;
 	if (damage > 0) {
 		//if there is some damage being done and theres an attacker involved
@@ -4610,6 +4619,8 @@ void Mob::CommonDamage(Mob* attacker, int64 &damage, const uint16 spell_id, cons
 		} else if (damage_override < 0) {
 			damage = 0;
 		}
+
+		NmsRuneWordsOnDamage(attacker, this, damage, spell_id, static_cast<int>(skill_used), FromDamageShield, iBuffTic);
 
 		SetHP(int64(GetHP() - damage));
 

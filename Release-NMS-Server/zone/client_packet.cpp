@@ -79,6 +79,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #include "dynamic_items.h"
 #include "../common/repositories/adventure_members_repository.h"
 #include "nms_vault.h"
+#include "nms_runewords.h"
 #include "nms_loot_offers.h"
 
 extern QueryServ* QServ;
@@ -15298,6 +15299,7 @@ void Client::Handle_OP_Taunt(const EQApplicationPacket *app)
 		return;
 	}
 
+	NmsRuneWordsOnTaunt(this, GetTarget());
 	Taunt(GetTarget()->CastToNPC(), false);
 	return;
 }

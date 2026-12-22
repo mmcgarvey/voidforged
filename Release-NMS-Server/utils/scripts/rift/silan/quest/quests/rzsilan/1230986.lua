@@ -54,7 +54,11 @@ local function speak(e)
         if S.flagged(client) then return say("done") end
         if step == 7 and S.has(client, "victory") and S.proofs(client) then
             S.put(client, "frontier_flag", 1)
-            -- Flag is a character bucket only (no item). Rewards arrive with the Silan gear / Sap Shard layer.
+            -- Reward: a starter rune pair, claimed at the Runescribe in The Void (Rune Words, runewords_rewards.lua).
+            if eq.get_rule("RuneWords:RuneEnabled") == "true" and
+                client:Admin() >= (tonumber(eq.get_rule("RuneWords:RuneMinStatus")) or 0) then
+                client:Message(15, "The Runescribe in the Void has a pair of runes for you.")
+            end
             return say("flag")
         end
         say("hail")

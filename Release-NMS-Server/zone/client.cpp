@@ -94,6 +94,7 @@ extern volatile bool RunLoops;
 #include "dynamic_items.h"
 #include "nms_paragon.h"
 #include "nms_vault.h"
+#include "nms_runewords.h"
 #include "../common/repositories/character_dynamic_aa_timers_repository.h"
 #include "nms_weapon_procs.h"
 
@@ -740,6 +741,7 @@ Client::~Client() {
 	// Despawn the vault merchant and drop this character's cached vault state. Logout and
 	// link-death reach here but not SendMerchantEnd.
 	NmsVaultOnClientDestroy(this);
+	NmsRuneWordsOnClientDestroy(this);
 
 	if (ClientVersion() == EQ::versions::ClientVersion::RoF2 && RuleB (Parcel, EnableParcelMerchants)) {
 		DoParcelCancel();
@@ -2143,6 +2145,10 @@ void Client::ChannelMessageReceived(uint8 chan_num, uint8 language, uint8 lang_s
 	strn0cpy(message, orig_message, sizeof(message));
 
 	LogDebug("Client::ChannelMessageReceived() Channel:[{}] message:[{}]", chan_num, message);
+
+	if (NmsRuneWordsSay(this, message)) {
+		return;
+	}
 
 	if (RuleB(Chat, AlwaysCaptureCommandText)) {
 		if (message[0] == COMMAND_CHAR) {

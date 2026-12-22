@@ -53,6 +53,7 @@
 #include "../common/events/player_event_logs.h"
 #include "water_map.h"
 #include "nms_vault.h"
+#include "nms_runewords.h"
 
 extern QueryServ* QServ;
 extern Zone* zone;
@@ -64,6 +65,10 @@ bool Client::Process() {
 	bool ret = true;
 
 	if (Connected() || IsLD()) {
+		if (Connected() && ClientFinishedLoading()) {
+			NmsRuneWordsProcess(this);
+		}
+
 		// try to send all packets that weren't sent before
 		if (!IsLD() && zoneinpacket_timer.Check()) {
 			SendAllPackets();
