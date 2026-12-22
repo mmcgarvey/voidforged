@@ -38,7 +38,8 @@ Install: `../contracts/INSTALL.md`. Ported to Voidforged 2026-12-22; staged GM-o
   -> 89 Drake. Beasts show proper names.
 - The Chronal Snare had no click effect, so the client could never send the click: it now casts a no-op spell (44989).
 - Nocgraveth's pack calls were unbounded (2 more every 14 s): capped at 6 Scavengers alive.
-- Hunter armor is item type 10 (armor) and named Helm / Breastplate / Sleeves / Leggings.
+- Hunter armor is item type 10 (armor) and named Helm / Breastplate / Sleeves / Leggings. Cosmetic only (user 12-22):
+  no AC, stats or resists.
 - Shared SQL helper fixes (`../event_content.lua`): npc column `hp_regen_rate` (the old `hp_regen` failed), spell text
   columns written as '' (NULL spell text crashed the server at boot on 12-20), spells unscribable by any class.
 

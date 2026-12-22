@@ -77,8 +77,8 @@ Each `pcall` fails quietly when its module is absent, so the merged Herald can g
 | `quests/<zone>/v64/Chronal_Trace.lua` | same six | e42a6c75fff82731b180559aec14d340 |
 | `quests/<zone>/v64/Paradox_Beast.lua` | same six | 21d57bb51900d9d1f61e97b85d1e3bb8 |
 | `quests/<zone>/v64/Beast_Part.lua` | same six | 21d57bb51900d9d1f61e97b85d1e3bb8 |
-| `sql/2026_12_22_01_paradox_hunt_rehearsal.sql` | rehearsal, ends ROLLBACK | 8d2648fdd2db68c90b74cb8a8d67c2d7 |
-| `sql/2026_12_22_01_paradox_hunt.sql` | install, ends COMMIT | fe4b728447eab245e8a5c57301103cfc |
+| `sql/2026_12_22_01_paradox_hunt_rehearsal.sql` | rehearsal, ends ROLLBACK | cb1de5b64e88db7b0eb6c43eb69c7835 |
+| `sql/2026_12_22_01_paradox_hunt.sql` | install, ends COMMIT | 68ddc210bec97c97b449b96abebf95f3 |
 | `sql/2026_12_22_01_paradox_hunt_undo.sql` | revert | cb99d51978e58700daf86d75934e842b |
 
 The six zone folders hold identical files. The versioned `player.lua` replaces the zone's own player script only inside
@@ -153,7 +153,9 @@ the event is removed for good.
 
 ## Known limits (check in game, not fixable offline)
 
-- Markers, caches and piles are small gnome stand-ins; the portal is race 240. Real props would need client models.
+- Markers, caches and piles are small gnome stand-ins; the portal is race 240. Real props would need client models. User 12-22: fine for now, revisit once it is working.
+- Hunter armor is cosmetic (user 12-22): no AC, stats or resists. The server has no bots or mercenaries, so the
+  "players only" group check (refuses non-client members) should never trigger.
 - Beast illusions only draw in zones that load that model (e.g. Mammoth in Eastern Wastes); elsewhere they show as a
   Doug. The cone direction and the ice-wall side use EQ headings and should be eyeballed.
 - Global hooks run in the instances as anywhere: Slayer credit on kills, the 1/1,000,000 Box of Abu Kar roll. Event

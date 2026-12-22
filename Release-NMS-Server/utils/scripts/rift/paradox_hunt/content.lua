@@ -54,8 +54,8 @@ for i,key in ipairs(C.order) do
             S.spell(C.first_spell+i-1,"Visage of "..name,600,false,{58},C.races[i])
             S.item(id,"Visage of "..name,{clickeffect=C.first_spell+i-1,clicktype=1,clicklevel=65,maxcharges=-1})
         else
-            local fields={itemtype=10,slots=({4,131072,128,262144})[j],ac=45+5*j,hp=450+50*j,mana=400,asta=10,material=2}
-            fields[resist]=20
+            -- VF 12-22 user: hunter armor is cosmetic (no AC, stats or resists); a look piece for glamour
+            local fields={itemtype=10,slots=({4,131072,128,262144})[j],material=2}
             S.item(id,name.." Hunter "..({"Helm","Breastplate","Sleeves","Leggings"})[j],fields)
         end
     end
