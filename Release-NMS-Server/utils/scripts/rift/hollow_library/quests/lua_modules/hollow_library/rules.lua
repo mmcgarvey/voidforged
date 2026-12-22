@@ -1,5 +1,8 @@
 local C=require("hollow_library_config")
 local validate=require("hollow_library.validate")
+-- Hold the Line weekly chest: each different event finished in a week adds a roll (rift/weekly_events, 12-22)
+local wk_ok,wkev=pcall(require,"vf_weekly_events")
+if not wk_ok then wkev=nil end
 local R={}
 function R.load(id)
     for _,key in ipairs(C.rotation) do
@@ -66,6 +69,7 @@ function R.pay(v)
 end
 function R.credit(v,c,currency)
     if not v.done or v.failed or v.preview then return end
+    if wkev and not v.practice then wkev.mark_finish(c,"library") end
     local b=C.bucket
     local function get(k) return tonumber(c:GetBucket(k)) or 0 end
     local function put(k,n) c:SetBucket(k,tostring(n)) end

@@ -54,6 +54,10 @@ Checked and unchanged: every Lua API the scripts call exists in this build's zon
 `EnableTitleSet`, `NotifyNewTitlesAvailable`, `AddAlternateCurrencyValue`, `GetClientByCharID`, `MovePCInstance`,
 `DeleteBucket`, `event_item_click_client` with `e.item_id`, etc.); `json` and `items` modules are the server's own.
 
+**HtL weekly chest (12-22):** a finished run (not preview or practice) calls `vf_weekly_events.mark_finish(c, "library")`
+from `rules.lua`, which adds +1 roll to that character's Hold the Line weekly chest once a week. The helper
+(`rift/weekly_events`, owned by that session) is loaded with `pcall`: without it the library runs unchanged.
+
 ## Ids (registered in `../CUSTOM_REGISTRY.md` and `../CUSTOM_ZONES.md`)
 
 | Table | Ids |
@@ -81,7 +85,7 @@ Repo source: `utils/scripts/rift/hollow_library/` (`$HL`). Box runtime root: `~/
 | `quests/lua_modules/hollow_library_config.lua` | `lua_modules/` **and** `quests/lua_modules/` | 7741c3a9fda5e85307ff7d28da1eae95 |
 | `quests/lua_modules/library_hub.lua` | same two folders | f156b0f3b5e27778109899469713b796 |
 | `quests/lua_modules/hollow_library/event.lua` | `lua_modules/hollow_library/` + `quests/lua_modules/hollow_library/` | d0ff53dd613b72a8b69f77072aa5a1f1 |
-| `quests/lua_modules/hollow_library/rules.lua` | same | e3b6c3dae9224e35cbb16d5e66710a22 |
+| `quests/lua_modules/hollow_library/rules.lua` | same | b5a5202fd53063e6f5e88e5be646ee0e |
 | `quests/lua_modules/hollow_library/validate.lua` | same | 83012ebff67e54b6fd7d67bc90601aad |
 | `quests/lua_modules/hollow_library/sets/set_001.lua` | `.../hollow_library/sets/` | a27fda2209828e12d4b1bb006d41d3c8 |
 | `.../sets/set_002.lua` | same | 58f1e6318faccb79bd9f885dfe3f797b |
