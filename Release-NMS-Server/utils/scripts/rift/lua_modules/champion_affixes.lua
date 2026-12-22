@@ -9,6 +9,10 @@
 -- Blinker, Nullifier, Vampiric, Phasing, Enraged, Storm. A mob rolls one affix, plus one more for
 -- every 100 rift tiers (cfg.per_tiers), all different. Adds a Summoner calls and the copy a
 -- Splitter makes are "summoned": they roll no affix and give no rift progress.
+--
+-- 2026-12-22, tiers 501-700 (Severed Thread): in a real rift at cfg.deep.from_tier and up, champions roll from
+-- cfg.deep.affix_pool instead (8 new affixes from champion_affixes_deep.lua + 4 old ones). Everywhere else
+-- (Hold the Line, raid portals, tiers 1-500) nothing changed. The affix count never goes past cfg.max_count.
 -- ============================================================================
 
 local affixes = {}
@@ -33,6 +37,8 @@ local VORTEX, WARDED, SUMMONER, SPLITTER = cfg.vortex, cfg.warded, cfg.summoner,
 local THORNS, REFLECTIVE, JUGGERNAUT = cfg.thorns, cfg.reflective, cfg.juggernaut
 local BLINKER, NULLIFIER, VAMPIRIC = cfg.blinker, cfg.nullifier, cfg.vampiric
 local PHASING, ENRAGED, STORM = cfg.phasing, cfg.enraged, cfg.storm
+local DEEP = cfg.deep   -- nil = no deep pool
+local deep = require("champion_affixes_deep")
 
 -- ----------------------------------------------------------------------------
 -- Helpers
@@ -136,6 +142,17 @@ function affixes.is_summoned(npc)
     return npc:EntityVariableExists("rift_summoned")
 end
 
+-- An Anchor Ward pylon (tier 501+) quiets champions near it: no affix effects until affix_quiet_until
+function affixes.quiet(npc)
+    return (tonumber(npc:GetEntityVariable("affix_quiet_until") or "") or 0) > os.time()
+end
+
+-- True when a mob at this tier in this zone rolls from the deep pool (real rifts only: Hold the Line and raid
+-- portals have no gr_tier bucket, so rift.in_rift() is false there)
+function affixes.is_deep(tier)
+    return DEEP ~= nil and (tier or 0) >= (DEEP.from_tier or 501) and rift.in_rift()
+end
+
 -- Spawns a summoned NPC: no affix roll, no progress. Spawned as a Guardian minion so it also
 -- stays up once the Guardian is out (trash that spawns then normally removes itself).
 local function spawn_summoned(npc_id, x, y, z, h)
@@ -160,8 +177,11 @@ local function burst_slot()
     return true
 end
 
+-- Capped at cfg.max_count (2026-12-22: 6, what tier 500 gives; 600/700 would otherwise give 7/8)
 function affixes.count_for_tier(tier)
-    return 1 + math.floor((tier or 1) / (cfg.per_tiers or 100))
+    local n = 1 + math.floor((tier or 1) / (cfg.per_tiers or 100))
+    if cfg.max_count then n = math.min(n, cfg.max_count) end
+    return n
 end
 
 -- Call from the NPC's event_spawn so the pulse timer is bound to that NPC.
@@ -179,9 +199,19 @@ function affixes.try_initialize(npc, opts)
 
     local tier = opts.tier or rift.get_tier()
     local pool = {}
-    for _, name in ipairs(AFFIX_TYPES) do
-        local off = name == "Warded" and WARDED.off_from_tier and tier >= WARDED.off_from_tier
-        if not off and not (opts.exclude and opts.exclude[name]) then table.insert(pool, name) end
+    if affixes.is_deep(tier) then
+        -- Tier 501+: the deep pool; a Guardian also leaves out DEEP.guardian_exclude (Twinned, Riftwake)
+        local boss = npc:GetNPCTypeID() == rift.NPC.GUARDIAN
+        for _, name in ipairs(DEEP.affix_pool) do
+            if not (opts.exclude and opts.exclude[name]) and not (boss and (DEEP.guardian_exclude or {})[name]) then
+                table.insert(pool, name)
+            end
+        end
+    else
+        for _, name in ipairs(AFFIX_TYPES) do
+            local off = name == "Warded" and WARDED.off_from_tier and tier >= WARDED.off_from_tier
+            if not off and not (opts.exclude and opts.exclude[name]) then table.insert(pool, name) end
+        end
     end
     if #pool == 0 then return false end
 
@@ -398,6 +428,11 @@ local function enrage(npc)
     npc:Emote(" flies into a frenzied rage!")
 end
 
+deep.init(affixes, {
+    queue_damage = queue_damage, hated_players = hated_players, hated_clients = hated_clients,
+    spawn_summoned = spawn_summoned,
+})
+
 -- ----------------------------------------------------------------------------
 -- Events (forwarded from the NPC's script)
 -- ----------------------------------------------------------------------------
@@ -405,6 +440,8 @@ end
 function affixes.on_timer(e)
     local npc = e.self
     local t = e.timer
+
+    if deep.on_timer(e) then return end
 
     if t == "affix_name" then
         eq.stop_timer(t)
@@ -464,14 +501,22 @@ function affixes.on_timer(e)
     end
 
     if t ~= "affix_pulse" then return end
-    if not npc:IsEngaged() then return end
+    if not npc:IsEngaged() then
+        deep.on_idle(npc)
+        return
+    end
 
     -- One shared pulse counter; each affix acts on its own beat
     local pulses = (tonumber(npc:GetEntityVariable("affix_pulses")) or 0) + 1
     npc:SetEntityVariable("affix_pulses", tostring(pulses))
 
+    -- Anchor Ward pylon nearby (tier 501+): no affix acts until it wears off
+    if affixes.quiet(npc) then return end
+
     for affix in string.gmatch(affixes.get(npc) or "", "[^,]+") do
-        if affix == "Molten" and pulses % (cfg.molten_every or 1) == 0 then
+        if deep.NAMES[affix] then
+            deep.on_pulse(npc, affix, pulses)
+        elseif affix == "Molten" and pulses % (cfg.molten_every or 1) == 0 then
             if burst_slot() then
                 npc:Emote("'s body erupts with searing heat!")
                 npc:SpellFinished(SPELL.MOLTEN_PULSE, npc)
@@ -503,14 +548,33 @@ end
 
 -- Call from the NPC's event_damage_taken. Returns the damage override for that event:
 -- 0 changes nothing, -1 cancels the hit, a positive number replaces the damage.
+-- Gravity Well pylon (tier 501+): a mob it caught takes well_pct% more damage while within well_r of the well
+-- until well_until. Entity variable "gravity_well" = "x,y,z,radius,pct,until os.time()"
+local function well_bonus(npc, damage)
+    local raw = npc:GetEntityVariable("gravity_well") or ""
+    if raw == "" then return damage end
+    local x, y, z, r, pct, untl = string.match(raw, "^([%-%d%.]+),([%-%d%.]+),([%-%d%.]+),([%d%.]+),([%d%.]+),(%d+)$")
+    if not untl or tonumber(untl) < os.time() then
+        npc:DeleteEntityVariable("gravity_well")
+        return damage
+    end
+    if npc:CalculateDistance(tonumber(x), tonumber(y), tonumber(z)) > tonumber(r) then return damage end
+    return math.floor(damage * (100 + tonumber(pct)) / 100)
+end
+
 function affixes.on_damage(e)
     local npc = e.self
-    local list = affixes.get(npc)
-    if not list then return 0 end
-
     local damage = e.damage
     if damage <= 0 then return 0 end
     local original = damage
+    damage = well_bonus(npc, damage)
+
+    local list = affixes.get(npc)
+    if not list or affixes.quiet(npc) then
+        if damage == original then return 0 end
+        return damage
+    end
+
     local attacker = e.other
     local has_attacker = attacker and attacker.valid
 
@@ -569,7 +633,9 @@ end
 -- Call from the NPC's event_damage_given: Vampiric heals for part of what it deals
 function affixes.on_damage_given(e)
     local npc = e.self
-    if e.damage <= 0 or not affixes.has(npc, "Vampiric") then return end
+    if e.damage <= 0 or affixes.quiet(npc) then return end
+    deep.on_damage_given(e)
+    if not affixes.has(npc, "Vampiric") then return end
     if npc:GetHP() >= npc:GetMaxHP() then return end
     local heal = math.min(math.floor(e.damage * VAMPIRIC.heal_pct / 100),
                           math.floor(npc:GetMaxHP() * VAMPIRIC.max_hp_pct / 100))
@@ -617,8 +683,10 @@ function affixes.on_death(npc)
     npc:SetEntityVariable("affix_death_done", "1")
     pending[npc:GetID()] = nil  -- its timer dies with it
     dealt[npc:GetID()] = nil
+    deep.on_death(npc)  -- Twinned: a twin whose partner still stands comes back unless the partner dies too
     -- 2026-12-08: raid portal bosses (instance version 50) leave no ember: it only killed players after the win
-    if affixes.has(npc, "Molten") and eq.get_zone_instance_version() ~= 50 then
+    -- 2026-12-22: a champion quieted by an Anchor Ward pylon leaves none either
+    if affixes.has(npc, "Molten") and eq.get_zone_instance_version() ~= 50 and not affixes.quiet(npc) then
         -- 2026-12-07: the blast no longer lands the instant it dies. An invisible ember (Rift_Ember.lua) is left
         -- where it fell and bursts after cfg.molten_death_delay_ms, so players can step clear. It carries the
         -- champion's level, spell scale and spell penetration so the hit is as strong as before.

@@ -1,0 +1,8 @@
+ae244b70bbdba561913290545f7b03b9 *./lua_modules/champion_affixes.lua
+6c10c9a1236d88593d8f8093e6f792b6 *./lua_modules/champion_affixes_deep.lua
+f7846a5e3dbfa7b2e50133fbe7b951c5 *./lua_modules/nemesis.lua
+12ec0a04baef9f32c35b5da0eb8c2967 *./lua_modules/nemesis_config.lua
+4d2fe9ebc310354abda71eaffabbde85 *./lua_modules/rift_config.lua
+a823c897e3bd4c555c8fda36d580b64d *./quests/global/Rift_Ember.lua
+60cdc68fc16de54dd44dfb586badd5dd *./quests/global/Rift_Pylon.lua
+abea27bafadbc3b9373f90b72c7dfe27 *./quests/global/encounters/rift_fixed_point.lua

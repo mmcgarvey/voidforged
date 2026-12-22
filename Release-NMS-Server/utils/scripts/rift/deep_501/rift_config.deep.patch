@@ -1,0 +1,99 @@
+--- rift_config.lua (Severed Thread gate version)
++++ rift_config.lua (gate + deep 501)
+@@ -96,6 +96,36 @@
+           emote = "accelerates time around the group to blinding speeds!" },
+     },
+ 
++    -- Tiers from_tier and up (Severed Thread, user 2026-12-22): only these pylons spawn there, the four above stay
++    -- below. Same walk-in/hail activation. "Trash" = rift archetypes (not the Guardian or a Nemesis).
++    pylons_deep = {
++        from_tier = 501,
++        { name = "Stopped Time Pylon", kind = "stopped_time",
++          radius = 80, freeze_ms = 6000,    -- trash within radius of the pylon is stunned (stun immunity ignored)
++          payback_pct = 20,                 -- then takes this % of the damage it took while frozen once more
++          spell_id = 4026,                  -- Time warp: only names the payback in chat
++          emote = "stops time around the pylon! Everything near it hangs frozen!" },
++        { name = "Fixed Point Pylon", kind = "fixed_point",
++          window_s = 60, lookback_s = 5,    -- for window_s, the first killing blow on each group member is undone:
++          return_hp_pct = 50,               -- back where they stood lookback_s ago at this % HP (once each)
++          emote = "fixes the group to this moment: the next killing blow will not take!" },
++        { name = "Gravity Well Pylon", kind = "gravity_well",
++          radius = 60, duration_ms = 15000, -- trash within radius is pulled to the pylon and snared ...
++          snare_pct = 50, bonus_pct = 15,   -- ... and takes bonus_pct% more damage while within bonus_radius of it
++          bonus_radius = 20,                -- (a Nemesis is snared and takes the bonus but is not moved)
++          emote = "collapses into a gravity well, dragging every foe toward it!" },
++        { name = "Mirror Shard Pylon", kind = "mirror_shard",
++          spell_id = 4552,                  -- Doppelganger (1 copy; needs the stock pets row SwarmPetDG3)
++          duration_ms = 25000, find_range = 100,  -- each member's copy attacks their target (or the nearest foe)
++          hp_pct = 50,                      -- copy HP: this % of its player's max HP
++          hit_pct = 25,                     -- copy max hit: this % of its target's max hit (so it scales with tier)
++          emote = "splinters, and a mirror image steps out beside each of you!" },
++        { name = "Anchor Ward Pylon", kind = "anchor_ward",
++          spell_id = 38306,                 -- Elemental Shield: each member's rune (absorbs up to 40000, +2000 HP)
++          radius = 80, quiet_ms = 20000,    -- champions within radius of the pylon lose all affix effects this long
++          emote = "anchors the moment: the group is warded and nearby champions fall quiet!" },
++    },
++
+     -- Champion affixes on rift trash
+     champion = {
+         chance   = 15,            -- percent of rift trash that becomes a champion
+@@ -178,6 +208,59 @@
+             spell        = 1045,  -- Chain Lightning: only names the damage in chat
+         },
+         per_tiers = 100,          -- one more affix every 100 tiers: 1-99 one, 100-199 two, 200-299 three
++        max_count = 6,            -- never more than this (2026-12-22: what tier 500 gives; 600/700 would give 7/8).
++                                  -- Hold the Line (3-4) and the Guardian (3) keep their own lower caps
++
++        -- Tiers 501-700 (Severed Thread, user 2026-12-22): champions in a real rift at from_tier and up roll from
++        -- this pool instead of the 15 above. Hold the Line and raid portals never do (no gr_tier bucket there).
++        -- Nemesis takes it too at these tiers (nemesis_config.deep_exclude). Set deep = nil to switch it all off.
++        deep = {
++            from_tier   = 501,
++            affix_pool  = { "Rewind", "Twinned", "Riftwake", "Stasis", "Quickening", "Riftmark", "Withering", "Chronodrag",
++                            "Molten", "Storm", "Vortex", "Juggernaut" },
++            guardian_exclude = { Twinned = true, Riftwake = true },  -- on top of guardian.affix_exclude
++        },
++        -- The eight new affixes (champion_affixes_deep.lua). Pulses are pulse_ms (4 s) apart.
++        deep_affixes = {
++            rewind     = {                -- under trigger_pct HP it casts; a finished cast puts its HP back
++                trigger_pct = 50, lookback_pulses = 2,   -- to what it had 2 pulses (~8 s) ago
++                cast_ms = 3000, recast_pulses = 8, max_uses = 2,   -- ~32 s between casts, twice per mob
++                spell = 3844,             -- Chronoburn: harmless self buff, only gives the cast bar (stun/silence stop it)
++            },
++            twinned    = {                -- ties itself to the nearest rift mob; one dies and the other still stands
++                pair_range = 60,          -- window_ms later = the dead one comes back at return_hp_pct (once)
++                window_ms = 10000, return_hp_pct = 50,
++            },
++            riftwake   = {                -- drops a tear (Rift_Ember, tear mode) at its feet
++                every_pulses = 2, max_tears = 3, lifetime_ms = 20000, tick_ms = 2000, radius = 8,
++                damage_mult = 0.5,        -- each tick: this times the champion's max melee hit ...
++                max_hp_pct  = 8,          -- ... never more than this % of the player's max HP
++                spell = 4026,             -- Time warp: only names the damage in chat
++                nimbus = 460,             -- shows where the tear is (Nimbus of the Molten Pyrilen); 0 = none
++            },
++            stasis     = {                -- a cast; finished = every player within radius stunned stun_ms
++                every_pulses = 5, cast_ms = 2500, radius = 25, stun_ms = 4000,
++                spell = 3846,             -- Chrononostrum: harmless self buff, only gives the cast bar
++            },
++            quickening = {                -- every 2nd pulse in combat: +dmg_pct% damage, +speed_pct% attack speed
++                every_pulses = 2, dmg_pct = 6, speed_pct = 4, max_stacks = 10,   -- back to normal out of combat
++            },
++            riftmark   = {                -- marks a player; warn_ms later a burst hits every player within radius of them
++                every_pulses = 4, warn_ms = 5000, radius = 15,
++                damage_mult = 1.5,        -- times its max melee hit (same 15%-of-max-HP-per-second cap as Storm)
++                spell = 4026,             -- only names the damage in chat
++            },
++            withering  = {                -- players within radius: heals on them land weaker (SPA 120)
++                every_pulses = 1, radius = 30, ticks = 2,
++                spell = 11303,            -- Hand of Decay: -25% healing received (no stock -30% exists; a custom spell
++                                          -- needs a client spell file patch)
++            },
++            chronodrag = {                -- each hit adds a stack of attack slow on that player (one per min_gap_s)
++                ladder = { 7190, 7191, 7192, 2948, 3840 },  -- Tide of Sloth I-III, Vas Ren Slow, Paralyzing Neurotoxin:
++                                                             -- 10/15/20/25/30% slower attacks at 1-5 stacks
++                min_gap_s = 1, reset_s = 12, ticks = 2,      -- stacks fall off 12 s after the last; debuff 2 ticks
++            },
++        },
+     },
+ 
+     -- Extra HP over the top tiers (2026-12-10, too easy: tier 401-500 solo clears in 5 min, Guardian in 9 s).

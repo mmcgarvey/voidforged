@@ -165,8 +165,28 @@ local function bounty_for(tier)
     return shards, plat
 end
 
-local function in_pool(name)
-    for _, a in ipairs(cfg.affix_pool) do if a == name then return true end end
+-- The affixes a Nemesis may roll at this tier: its own classic list, or from tier 501 in a real rift
+-- (rift_config champion.deep) the deep pool less cfg.deep_exclude (2026-12-22)
+local function deep_list()
+    local deep = require("rift_config").champion.deep
+    local list = {}
+    for _, a in ipairs(deep and deep.affix_pool or {}) do
+        if not (cfg.deep_exclude or {})[a] then list[#list + 1] = a end
+    end
+    return list
+end
+
+local function pool_for(tier)
+    if require("champion_affixes").is_deep(tier) then return deep_list() end
+    return cfg.affix_pool
+end
+
+-- Born affixes are kept if either pool has them; at spawn only the ones in that tier's pool are used
+local function in_pool(name, tier)
+    local lists = tier and { pool_for(tier) } or { cfg.affix_pool, deep_list() }
+    for _, list in ipairs(lists) do
+        for _, a in ipairs(list) do if a == name then return true end end
+    end
     return false
 end
 
@@ -396,15 +416,17 @@ function nemesis.init(npc, id)
     -- Affixes: the ones it was born with (always), topped up to a champion's count for this tier plus
     -- cfg.affix_bonus, plus one per
     -- cfg.affix_every kills. Only the born ones are kept between visits.
+    -- 2026-12-22: from tier 501 in a real rift it rolls from the deep pool (pool_for); a born affix only
+    -- shows up where it is in this tier's pool
     local affixes = require("champion_affixes")
     local list, have = {}, {}
     for a in r.affixes:gmatch("[^,]+") do
-        if not have[a] then list[#list + 1], have[a] = a, true end
+        if not have[a] and in_pool(a, tier) then list[#list + 1], have[a] = a, true end
     end
     local want = math.max(#list, affixes.count_for_tier(tier) + (cfg.affix_bonus or 0))
         + math.min(math.floor(k / cfg.affix_every), cfg.affix_max_extra)
     local pool = {}
-    for _, a in ipairs(cfg.affix_pool) do if not have[a] then pool[#pool + 1] = a end end
+    for _, a in ipairs(pool_for(tier)) do if not have[a] then pool[#pool + 1] = a end end
     while #list < want and #pool > 0 do
         local a = table.remove(pool, math.random(1, #pool))
         list[#list + 1], have[a] = a, true

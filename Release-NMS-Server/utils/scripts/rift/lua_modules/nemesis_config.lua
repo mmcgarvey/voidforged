@@ -11,7 +11,7 @@ return {
     npc_type      = 1200026,  -- the Nemesis body (1200025 is Rift_Ember) (copy of the Executioner row, name Rift_Anachronism; see the SQL)
 
     -- Birth: rolled once per player killed by a rift archetype (never per mob spawned)
-    birth_pct     = 0,        -- percent (0 = off until go-live; Bonehead design value 1)
+    birth_pct     = 1,        -- percent (live 2026-12-13; Bonehead design value 1)
     max_active    = 3,        -- no births while this many are alive
     victim_cooldown = 86400,  -- seconds: a character can create at most one Nemesis per day
     one_per_rift  = true,     -- at most one birth per rift instance
@@ -40,6 +40,9 @@ return {
     -- Affixes a Nemesis may roll (Splitter is left out: a copy would muddle the kill)
     affix_pool    = { "Molten", "Vortex", "Arcane", "Warded", "Summoner", "Thorns", "Reflective", "Juggernaut",
                       "Blinker", "Nullifier", "Vampiric", "Phasing", "Enraged", "Storm" },
+    -- From tier 501 in a real rift (rift_config champion.deep) a Nemesis rolls from the deep pool instead, less
+    -- these (user 2026-12-22). Twinned out: a twin coming back would muddle the kill and the bounty.
+    deep_exclude  = { Twinned = true },
 
     -- Bounty: house-funded, fixed at each kill. Each counted kill adds this percent of one rift clear's
     -- Chronal Shards (rift_core reward_amount at the victim's tier, no speed bonus) and platinum (1000 x tier).
