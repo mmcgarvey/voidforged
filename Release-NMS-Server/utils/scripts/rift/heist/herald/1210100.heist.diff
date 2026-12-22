@@ -1,0 +1,36 @@
+--- herald/1210100.lua.before
++++ herald/1210100.lua
+@@ -1,5 +1,5 @@
+ -- ============================================================================
+--- Herald of Events (npc_types 1210100), The Void: event hub for Siege of Sebilis, Exodus and Duel of Echoes
++-- Herald of Events (npc_types 1210100), The Void: event hub for Siege of Sebilis, Exodus, Duel of Echoes and Heist
+ -- Deploy to: quests/thevoida/1210100.lua
+ -- Starts a siege of Sebilis for the hailer's party and sends players back into a running one.
+ -- Exodus (rift/exodus) lives in lua_modules/exodus_hub.lua; this script hands it its words, the greeting box and
+@@ -13,6 +13,9 @@
+ -- Duel of Echoes (rift/duel_echoes, 2026-12-20): lines starting "duel"; loaded with pcall like Exodus
+ local duel_ok, duelhub = pcall(require, "duel_hub")
+ if not duel_ok then duelhub = nil end
++-- Heist (rift/heist, 2026-12-22): lines starting "heist"; loaded with pcall like Exodus
++local heist_ok, heisthub = pcall(require, "heist_hub")
++if not heist_ok then heisthub = nil end
+ 
+ local function link(text) return "[" .. eq.say_link(text, true, text) .. "]" end
+ 
+@@ -124,6 +127,7 @@
+     -- Exodus first: its GM commands start "exo ", its links "exodus" (Seb's words below match anywhere in a line)
+     if exhub and exhub.on_say(npc, client, msg) then return end
+     if duelhub and duelhub.on_say(npc, client, msg) then return end
++    if heisthub and heisthub.on_say(npc, client, msg) then return end
+     -- GM: "seb close <inst>" or "seb close all" ends stuck runs (no rewards)
+     if client:Admin() >= cfg.gm_status then
+         local arg = msg:lower():match("^%s*seb close%s+(%w+)")
+@@ -152,6 +156,8 @@
+         if ex then links[#links + 1] = ex end
+         local du = duelhub and duelhub.menu_link(client)
+         if du then links[#links + 1] = du end
++        local he = heisthub and heisthub.menu_link(client)
++        if he then links[#links + 1] = he end
+         if #links == 0 then
+             npc:Say("No events are open yet. Come back soon.")
+             return

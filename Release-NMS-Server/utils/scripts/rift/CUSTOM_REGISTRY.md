@@ -50,7 +50,11 @@ Every zone and creature we make gets a row here, the day it is made. Check this 
 | anguish | 60 | Hold the Line | npc 1210000-12100xx, titles 300200-300205 | |
 | sebilis | 61 | Seb siege | | |
 | karnor | 62 | Exodus (rift/exodus) | npc + spawngroups 1210200-1210299 (1210200 unused: hub is the Herald of Events 1210100), faction 12102, titles 300206-300299 | added 2026-12-16, not installed yet |
-| oot | 77 | Timestream Angling (rift/angling) | npc 1210300-1210303, items 982000-982018, spells 44905-44911, titles 300500-300509 | staged 2026-12-19 |
+| oot | 77 | Timestream Angling (rift/angling) | npc 1210300-1210304, items 982000-982018, spells 44905-44911, titles 300500-300509 | staged 2026-12-19 |
+| arena | 63 | Duel of Echoes (rift/duel_echoes), private solo arena copied from arena v0 | npc 1210401-1210402 (1210400 reserved base); hosted by Herald_of_Events 1210100 | staged 2026-12-20 |
+| highkeep (6) | 78 | Heist (rift/heist), stealth vault run, copy of highkeep v0 (doors unlocked, zone points kept, no spawn2) | npc 1210600-1210699, grids 7800-7814, title_set 300600; hosted by Herald_of_Events 1210100 | staged 2026-12-22, GM-only; C++ hooks hard-code 6/78 (zone/nms_heist.h) |
+| mistmoore (59) | 79 | Heist (rift/heist), second vault map, copy of mistmoore v0 | same ids as highkeep v78 (grids 7800-7814 in zone 59) | staged 2026-12-22, GM-only; C++ hooks hard-code 59/79 |
+| ecommons (22) | 64 | Caravan Run (rift/caravan), private escort copied from ecommons v0 (no spawns, no grid) | npc 1210700-1210708 (to 1210709 reserved); hosted by Herald_of_Events 1210100 | staged GM-only 2026-12-22 |
 | dreadlands, swampofnohope, burningwood, eastwastes, firiona, overthere | 64 | Paradox Hunt (rift/paradox_hunt), private hunt copies of v0 (no spawns) | npc 1210800-1210811 (to 1210819 reserved), items 985000-985055, spells 44980-44989, titles 300700-300708; hosted by Herald_of_Events 1210100 | staged GM-only 2026-12-22 |
 | qeynos, freportw | 65 | Salvage Run (rift/salvage_run), private city copies of v0 (no spawns) | npc 1210900-1210909 (to 1210919 reserved), items 985100-985102, spells 44990-44991, titles 300710-300713; hosted by Herald_of_Events 1210100 | staged GM-only 2026-12-22 |
 
@@ -259,6 +263,9 @@ Every zone and creature we make gets a row here, the day it is made. Check this 
 | 10316 | Big Balls Bull | M2 auto-rigged (Minotaur skeleton), display 316 | Sketchfab, mahmood.indie.dev (Sketchfab Free Standard, treated like Monster Orc 10302 per user 12-17) | checked 12-17 | built into local pack 2026-12-17, not shipped |
 | 10317 | Wooden Bucket | M2 still prop, display 317 | Sketchfab (Free Standard, treated like 10302 per user 12-17) | checked 12-17 | built into local pack 2026-12-17, not shipped |
 | 10318 | Wooden Crate | M2 still prop, display 318 | Sketchfab (Free Standard, treated like 10302 per user 12-17) | checked 12-17 | built into local pack 2026-12-17, not shipped |
+| 10319 | Timestream Leviathan (angling boss, npc 1210302) | M2 rigged (own 50-bone skeleton, swim idle "Armature|Action", generated attacks/death), display 319 | Sketchfab, Meleagors "Emerald Leviathan - Stylized Animated Model" (CC BY 4.0) | checked 12-20 | kit entry + preview 2026-12-20, not in a pack yet |
+| 10320 | Angler Captain (Captain Ysolde Brinewright, npc 1210300) | M2 still figure (unrigged, standing), display 320 | Sketchfab, Bree08 "Gone fishing" (CC BY 4.0) | checked 12-20 | kit entry + preview 2026-12-20, not in a pack yet |
+| 10321 | Leisure Herald (Herald of Leisure, npc 1210303) | M2 still figure (unrigged, standing; thinned 38k -> 19k tris), display 321 | Sketchfab, UFRE Studio "Woman Vampire Detailed" (CC BY 4.0) | checked 12-20 | kit entry + preview 2026-12-20, not in a pack yet |
 
 ## Silan Breach creature matches (confirmed only, 2026-12-10)
 - Gingo = Ryzom `regus` (race 10033 Goo copy, 10222 plain, 10223 boss copy): user checked 10033 by eye in game 2026-12-10. (Earlier "Ragus" was a guess from the similar spelling, wrongly marked confirmed.)
@@ -332,11 +339,70 @@ Staged, not installed. Ids checked against repo SQL/scripts; live read-only chec
 | Table | Ids | What |
 | --- | --- | --- |
 | zone | oot (69) version 77 | event-only instance copy (no spawns) |
-| npc_types | 1210300-1210303 | Captain Ysolde Brinewright, Timecurrent marker, Timestream Leviathan, Herald of Leisure (Bazaar hub for no-level events; takes Apocrypha's spawn, buff sales dropped) |
+| npc_types | 1210300-1210304 | Captain Ysolde Brinewright, Timecurrent marker, Timestream Leviathan, Herald of Leisure, Timestream Ship (race 72 stock, 12-22) (Bazaar hub for no-level events; takes Apocrypha's spawn, buff sales dropped) |
 | items | 982000-982018 | rod, bait, Leviathan trophy, Rod of Every Hour, 3 lures, 6 fabled trophies + 6 page rewards |
 | spells_new (client) | 44905-44911 | 3 lure buffs + 4 era illusions |
 | titles (title_set) | 300500-300509 | Angler, Tearcatcher, Leviathan Crew, Keeper + 6 page titles |
 | data buckets | vf_angling_* | tickets, fish log, boards, claims |
+
+## Reserved id blocks: Duel of Echoes (solo event, utils/scripts/rift/duel_echoes, 2026-12-20)
+
+| Table | Ids | Use |
+| --- | --- | --- |
+| npc_types | 1210400-1210402 | 1210400 reserved base (no Keeper NPC: Herald_of_Events hosts), Mirror_Warden (arena v63 controller), Duel_Echo (the player copy) |
+| zone | arena v63 | private instance version |
+| data buckets | de_* | runs, boards, bests, pending pay |
+
+## Reserved id blocks: Heist (group stealth event, utils/scripts/rift/heist, 2026-12-22)
+
+No new zones and no new races (stock models: human 1, wolf 42, wisp 69, box 376, chest 378, coin purse 427).
+Staged GM-only, not installed. Checked free in repo SQL/scripts; the install SQL header has the live pre-check.
+
+| Table | Ids | Use |
+| --- | --- | --- |
+| npc_types | 1210600-1210611 (1210612-1210699 spare) | Heist_Controller, Patroller, Sentry, Watcher, Hound, Captain, Reserve, Vault, Keyring, Strongbox, Exit, Cover |
+| zone | highkeep v78, mistmoore v79 | private instance versions (see the instance table above) |
+| grid / grid_entries | 7800-7814 in zone 6 and zone 59 | guard patrol paths (draft layouts, heist_maps.lua) |
+| titles (title_set) | 300600 | "Ghost of the Vault" (first Ghost-tier run) |
+| EVENT_PAYLOAD ids | 7801-7804 | C++ to Lua: sap (7801), resist (7802), spell landed on guard (7803) / on crew member (7804) |
+| data buckets | vf_heist_run_<inst>, vf_heist_active_<char>, vf_heist_pay_<inst>_<start>_<char>, vf_heist_ghost_<char>, nozone_<inst> | run snapshot, one job per character, payment audit (30 days), Ghost title unlock, #zone block |
+
+## Reserved id blocks: Caravan Run (group escort event, utils/scripts/rift/caravan, 2026-12-22)
+
+Staged GM-only, not installed. Checked against repo SQL/scripts; the install SQL refuses to run if any id is taken on live.
+No new races (stock Wagon 621, Human 1, Wisp 69, Ogre 10, Dark Elf 6), items or spells; pays Chronal Marks (alt currency 4).
+
+| Table | Ids | Use |
+| --- | --- | --- |
+| zone | ecommons (22) version 64 | private instance copy, no spawn2 rows |
+| npc_types | 1210700-1210708 (1210709 spare) | Caravan_Wagon, Caravan_Wainwright, Caravan_Flare, Caravan_Raider, Caravan_Sapper, Caravan_Brute, Caravan_Archer, Caravan_Cutpurse, Caravan_Raid_Captain |
+| data buckets | vf_caravan_* | instance state, tickets, pending pay, last result, run logs |
+
+## Reserved id blocks: Rogue tier poisons (ideas sweep 2026-12-21, Sunday step sunday/64_rogue_venom)
+
+Staged, not installed. Ids checked free on live 12-21 (read-only).
+
+| Table | Ids | Use |
+| --- | --- | --- |
+| spells_new (client) | 44913-44922 | Chronal/Tempered/Exalted/Eternal/Timeless Venom (odd ids, buffs, copies of 22060) + their Venom Strike (even ids, copies of 22061) |
+| items | 942901, 947901, 952901, 957901, 962901 | the five vials (copies of Bite of the Shissar VII 44537), Rogue only, No Trade, unlimited uses |
+| merchantlist | 1200044-1200048 slot 145 | tier Weaponsmiths, beside the arrows (slot 144) |
+| db_str type 6 | 1144913, 1144915, 1144917, 1144919, 1144921 | vial buff descriptions |
+
+## Reserved id blocks: The Severed Thread quests (Ryzom expansion, utils/scripts/rift/silan/quest + desert_quest)
+
+| Table | Ids | What |
+| --- | --- | --- |
+| items | 980200-980209 | Silan: The Shifting Canopy (writ, parts, proofs, Seam Key). LIVE 2026-12-19 |
+| npc_types | 1230900-1230911 | Silan quest mobs (Echo of the High Syndic, Arken, seeps, Brood-Scout, Breach Warden, shards). LIVE 2026-12-19 |
+| loottable / lootdrop | 1230901-1230908 | Silan quest part drops. LIVE 2026-12-19 |
+| spawngroup names | silan_quest_* | Silan quest spawns |
+| items | 980210-980214 | Burning Desert: The Water Road quest papers. Staged 2026-12-21 |
+| npc_types | 1240910-1240935 | Burning Desert quest people, prop markers (10308/10309/10311), Mirror-Keeper, Road-Eater fight, mektoub scenery. Staged 2026-12-21 |
+| spawngroup names | rzdesert_quest_* | Burning Desert quest spawns |
+| npc_types | 1240900-1240999 | kept out of gen_desert_spawns.py deletes (fauna = 1240000-1240899, Echo = 1240999) |
+| npc_types | 1250000-1250899 | Verdant Heights fauna (gen_verdant_spawns.py; 22 types live-staged 2026-12-21). 1250900-1250999 kept for Verdant quest NPCs + Echo |
+| spawngroup names | verdant_* | Verdant Heights fauna spawns |
 
 ## Reserved id blocks: Rune Words (Severed Thread loot layer; phase 1 code + phase 2 content staged 2026-12-21)
 
@@ -351,6 +417,31 @@ Checked free on live 2026-12-21 (read-only SELECTs). User 12-21: C++ engine, rin
 | aug types | 27 loose (fits no slot), 28 Rune A, 29 Rune B | no live item uses bits 27-29 (type 30 is in use). Tier rings 941701-961716: socket 3 = 28, socket 4 = 29 |
 | tables / buckets | nms_rune_words, nms_rune_drops; buckets rw_cd_*, rw_first_<zone>_<Name>, rw_quest_<key> | phase 4 drop sources + quest reward claims (staged 12-21) |
 | data buckets | rw_cd_* | per-word cooldowns |
+| npc_types | 1250999 | Verdant Echo of the Past (group rzverdant_echo). Staged 2026-12-21 |
+| items | 980215-980217 | Verdant Heights: A Refuge in Ink quest papers. Staged 2026-12-21 |
+| npc_types | 1250910-1250933 | Verdant quest people, prop markers, Trail-Cutter, Inkseeker fight. Staged 2026-12-21 |
+| spawngroup names | rzverdant_quest_* | Verdant quest spawns |
+| npc_types | 1260000-1260899 | Witherings fauna (gen_wither_spawns.py; 24 types staged 2026-12-21). 1260900-1260999 kept for Witherings quest NPCs + Echo |
+| spawngroup names | wither_* | Witherings fauna spawns |
+| npc_types | 1260999 | Witherings Echo of the Past (group rzwither_echo). Staged 2026-12-21 |
+| items | 980218-980220 | Witherings: The Other Side of the Oath quest items. Staged 2026-12-21 |
+| npc_types | 1260910-1260933 | Witherings quest people, prop markers, Kitin Caller, Last Drummer fight. Staged 2026-12-21 |
+| spawngroup names | rzwither_quest_* | Witherings quest spawns |
+| npc_types | 1270000-1270899 | Abyss fauna (gen_abyss_spawns.py; 23 types staged 2026-12-21). 1270900-1270999 kept for Abyss quest NPCs + Echo |
+| spawngroup names | abyss_* | Abyss fauna spawns |
+| npc_types | 1270999 | Abyss Echo of the Past (group rzabyss_echo). Staged 2026-12-21 |
+| npc_types | 1270910-1270947 | Abyss quest (We Still Keep the Gate): people, prop markers, Mason + Hand fights, sentries. Staged 2026-12-21 |
+| spawngroup names | rzabyss_quest_* | Abyss quest spawns |
+
+## Item models: Ryzom weapons (IT110001-IT110116, converted 2026-12-22)
+
+Converted by `C:\NMS\riftzones\zonekit\ryzom_weapons.py` from Ryzom `objects.bnp` (CC-BY-SA, credit Ryzom / Winch Gate on ship). Output `C:\NMS\riftzones\ryzom\weapons_eq\IT1100xx.eqg` (one archive per model, 3.7 MB total). Full number -> model list: `ryzom_weapons.tsv` beside this file. IT100000-102917 is in use on live; IT110000+ checked free 12-22 (read-only).
+
+| Ids | Use |
+| --- | --- |
+| IT110001-IT110116 | all 116 textured Ryzom weapons (race sets fy/ma/tr/zo, high set, Kami/Karavan tribal, chief). Not shipped; not on any item yet |
+| IT110038-IT110050 | picked for gear tier 6 weapons (Ryzom "high" set); shields from the race sets (docs/dynamic_items/TIER_6_7_PLAN.md) |
+| IT110021-IT110036, IT110051-IT110056 | picked for gear tier 7 weapons (chief IT110029-110032 + Kami/Karavan tribal) |
 
 ## Rift 501+ Withering (2026-12-22)
 
@@ -389,3 +480,12 @@ Staged GM-only, not installed. Checked free in the repo 12-22 (moved off 300600 
 | spells_new (client) | 44990-44991 | Heavy Pockets (-15% run speed), Unmade Guard illusion |
 | titles (title_set) | 300710-300713 | Salvager, Last One Out, Archivist's End, All In |
 | data buckets | sr_* (character), vf_contract_run_*, vf_contract_active_* | stake, ledger, daily flag; run state |
+
+## Weekly event finishes for the Hold the Line chest (utils/scripts/rift/weekly_events, 2026-12-22)
+
+Shared helper `vf_weekly_events.lua` (both lua_modules dirs). Every event hosted by the Herald of Events (The Void) or the Herald of Leisure (Bazaar) calls `mark_finish(client_or_char_id, "<key>")` at its success point; each different event finished in a week = +1 roll on that character's next HtL weekly chest (laststand_config chest.event_rolls), and events alone earn a chest. New events: pick a key, add its name to W.NAMES, call it with pcall(require).
+
+| kind | ids / names | use |
+|---|---|---|
+| data buckets | vfev_<week>_<char id> = "key,key,..." (21 days) | events finished that HtL week (Sun 12:00 UTC weeks) |
+| event keys | seb, exodus, duel, angling, caravan, heist, library, paradox, salvage | one per event; names in W.NAMES |

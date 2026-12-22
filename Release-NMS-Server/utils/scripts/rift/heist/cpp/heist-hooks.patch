@@ -1,0 +1,143 @@
+--- a/zone/lua_client.h
++++ b/zone/lua_client.h
+@@ -241,6 +241,8 @@
+ 	bool IsCrouching();
+ 	void SetFeigned(bool v);
+ 	bool GetFeigned();
++	bool IsHeistHidden();
++	bool IsHeistSneaking();
+ 	bool AutoSplitEnabled();
+ 	void SetHorseId(int id);
+ 	int GetHorseId();
+--- a/zone/lua_client.cpp
++++ b/zone/lua_client.cpp
+@@ -929,6 +929,17 @@
+ 	return self->GetFeigned();
+ }
+ 
++// Heist (utils/scripts/rift/heist): read-only hide/sneak state for the guard detection tick
++bool Lua_Client::IsHeistHidden() {
++	Lua_Safe_Call_Bool();
++	return self->hidden || self->improved_hidden;
++}
++
++bool Lua_Client::IsHeistSneaking() {
++	Lua_Safe_Call_Bool();
++	return self->sneaking;
++}
++
+ bool Lua_Client::AutoSplitEnabled() {
+ 	Lua_Safe_Call_Bool();
+ 	return self->AutoSplitEnabled();
+@@ -4058,6 +4069,8 @@
+ 	.def("GetFace", (int(Lua_Client::*)(void))&Lua_Client::GetFace)
+ 	.def("GetFactionLevel", (int(Lua_Client::*)(uint32,uint32,uint32,uint32,uint32,uint32,Lua_NPC))&Lua_Client::GetFactionLevel)
+ 	.def("GetFeigned", (bool(Lua_Client::*)(void))&Lua_Client::GetFeigned)
++	.def("IsHeistHidden", (bool(Lua_Client::*)(void))&Lua_Client::IsHeistHidden)
++	.def("IsHeistSneaking", (bool(Lua_Client::*)(void))&Lua_Client::IsHeistSneaking)
+ 	.def("GetGM", (bool(Lua_Client::*)(void))&Lua_Client::GetGM)
+ 	.def("GetGMStatus", (int16(Lua_Client::*)(void))&Lua_Client::GetGMStatus)
+ 	.def("GetGroup", (Lua_Group(Lua_Client::*)(void))&Lua_Client::GetGroup)
+--- a/zone/special_attacks.cpp
++++ b/zone/special_attacks.cpp
+@@ -28,6 +28,8 @@
+ #include "bot.h"
+ #include "aa.h"
+ #include "nms_runewords.h"
++#include "nms_heist.h"
++#include "quest_parser_collection.h"
+ 
+ #include <string.h>
+ 
+@@ -1013,6 +1015,18 @@
+ 			return;
+ 		}
+ 	}
++
++	// Heist sap: a hidden client backstabbing a marked guard from behind asks the guard's script first.
++	// The script returns 1 only for a sap it accepted (charges left, sappable kind); then no damage is
++	// done. The script only stuns the guard and updates its own state (no depop/kill), so `other` stays valid.
++	if (IsClient() && (hidden || improved_hidden) && NmsHeistZone() && NmsHeistGuard(other) &&
++		BehindMob(other, GetX(), GetY()) &&
++		parse->HasQuestSub(other->CastToNPC()->GetNPCTypeID(), EVENT_PAYLOAD)) {
++		if (parse->EventNPC(EVENT_PAYLOAD, other->CastToNPC(), this, fmt::format("7801 {}", GetID()), 0) == 1) {
++			CommonBreakInvisibleFromCombat();
++			return;
++		}
++	}
+ 
+ 	//Live AA - Triple Backstab
+ 	int tripleChance = itembonuses.TripleBackstab + spellbonuses.TripleBackstab + aabonuses.TripleBackstab;
+--- a/zone/spells.cpp
++++ b/zone/spells.cpp
+@@ -109,6 +109,7 @@
+ #include "nms_weapon_procs.h"
+ #include "nms_vault.h"
+ #include "nms_runewords.h"
++#include "nms_heist.h"
+ 
+ extern Zone         *zone;
+ extern volatile bool is_zone_loaded;
+@@ -5053,6 +5054,11 @@
+ 
+ 		if (spell_effectiveness < 100) {
+ 			if (spell_effectiveness == 0 || !IsPartialResistableSpell(spell_id)) {
++				// Heist: a full resist on a guard tells its script (adds suspicion; no depop/kill)
++				if (IsClient() && NmsHeistZone() && NmsHeistGuard(spelltar)) {
++					parse->EventNPC(EVENT_PAYLOAD, spelltar->CastToNPC(), this,
++						fmt::format("7802 {} {}", GetID(), spell_id), 0);
++				}
+ 				LogSpells("Spell [{}] was completely resisted by [{}]", spell_id, spelltar->GetName());
+ 
+ 				if (spells[spell_id].resist_type == RESIST_PHYSICAL){
+@@ -5188,6 +5194,18 @@
+ 
+ 	NmsRuneWordsOnSpellLanded(this, spelltar, spell_id);
+ 
++	// Heist: report a client spell that landed (after resist and stacking checks) to the guard's script
++	// (mez, lull, memory wipe, damage) or to the target player's script (memory wipe). The handlers only
++	// update Lua state and special abilities (no depop/kill), so spelltar stays valid for the code below.
++	if (IsClient() && NmsHeistZone()) {
++		if (NmsHeistGuard(spelltar)) {
++			parse->EventNPC(EVENT_PAYLOAD, spelltar->CastToNPC(), this,
++				fmt::format("7803 {} {}", GetID(), spell_id), 0);
++		} else if (spelltar->IsClient()) {
++			parse->EventPlayer(EVENT_PAYLOAD, spelltar->CastToClient(), fmt::format("7804 {}", spell_id), 0);
++		}
++	}
++
+ 	//Check SE_Fc_Cast_Spell_On_Land SPA 481 on target, if hit by this spell and Conditions are Met then target will cast the specified spell.
+ 	if (spelltar) {
+ 		spelltar->CastSpellOnLand(this, spell_id);
+--- /dev/null
++++ b/zone/nms_heist.h
+@@ -0,0 +1,29 @@
++#ifndef NMS_HEIST_H
++#define NMS_HEIST_H
++
++// Voidforged Heist event (utils/scripts/rift/heist): the zone copies its C++ hooks run in.
++// highkeep (6) instance version 78 and mistmoore (59) instance version 79, both listed in
++// utils/scripts/rift/CUSTOM_REGISTRY.md. Everywhere else the hooks cost one integer compare.
++
++#include "zone.h"
++
++extern Zone* zone;
++
++inline bool NmsHeistZone()
++{
++	if (!zone || !zone->GetInstanceID()) {
++		return false;
++	}
++
++	const uint32 zone_id = zone->GetZoneID();
++	const uint16 version = zone->GetInstanceVersion();
++	return (zone_id == 6 && version == 78) || (zone_id == 59 && version == 79);
++}
++
++// Heist guards are marked by heist_run.lua at spawn (entity variable vf_heist_guard = 1).
++inline bool NmsHeistGuard(Mob* m)
++{
++	return m && m->IsNPC() && m->GetEntityVariable("vf_heist_guard") == "1";
++}
++
++#endif
