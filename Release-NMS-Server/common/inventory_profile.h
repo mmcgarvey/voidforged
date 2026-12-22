@@ -187,7 +187,7 @@ namespace EQ
 		int16 HasItemByLoreGroup(uint32 loregroup, uint8 where = 0xFF);
 
 		// Locate an available inventory slot
-		int16 FindFreeSlot(bool for_bag, bool try_cursor, uint8 min_size = 0, bool is_arrow = false);
+		int16 FindFreeSlot(bool for_bag, bool try_cursor, uint8 min_size = 0, bool is_arrow = false, uint64 excluded_bags = 0);
 		int16 FindFreeSlotForTradeItem(const ItemInstance* inst, int16 general_start = invslot::GENERAL_BEGIN, uint8 bag_start = invbag::SLOT_BEGIN);
 		int16 FindFirstFreeSlotThatFitsItem(const EQ::ItemData *inst);
 		int16 FindFirstFreeSlotThatFitsItemWithStacking(ItemInstance *inst) const;

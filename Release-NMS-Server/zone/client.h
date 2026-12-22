@@ -1224,6 +1224,7 @@ public:
 
 	//New AA Methods
 	void SendAlternateAdvancementRank(int aa_id, int level);
+	void SendAlternateAdvancementWithdraw(int aa_id); // VF trio swap: mark every rank of an AA unusable on the client
 	void SendAlternateAdvancementTable();
 	void SendAlternateAdvancementStats();
 	void PurchaseAlternateAdvancementRank(int rank_id);

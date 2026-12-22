@@ -445,7 +445,10 @@ void Client::GoFish(bool guarantee, bool use_bait)
 
 	if (Pole) {
 		const EQ::ItemData* fishing_item = Pole->GetItem();
-		if (fishing_item && fishing_item->SubType == 0 && zone->random.Int(0, 49) == 1) {
+		// Timestream Angling (oot instance version 77): poles never break during the event (user 2026-12-20).
+		const bool angling_voyage = zone->GetZoneID() == 69 && zone->GetInstanceID() != 0 &&
+			zone->GetInstanceVersion() == 77;
+		if (fishing_item && fishing_item->SubType == 0 && !angling_voyage && zone->random.Int(0, 49) == 1) {
 			MessageString(Chat::Skills, FISHING_POLE_BROKE);	//Your fishing pole broke!
 			DeleteItemInInventory(EQ::invslot::slotPrimary, 0, true);
 		}

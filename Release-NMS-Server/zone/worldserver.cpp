@@ -2595,8 +2595,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 								b->ApplySpellBuff(s->spell_id);
 
 								if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-									if (b->HasPet()) {
-										b->GetPet()->ApplySpellBuff(s->spell_id);
+									for (auto *pet : b->GetAllPets()) {
+										pet->ApplySpellBuff(s->spell_id);
 									}
 								}
 							}
@@ -2609,8 +2609,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 						}
 
 						if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-							if (c->HasPet()) {
-								c->GetPet()->ApplySpellBuff(s->spell_id);
+							for (auto *pet : c->GetAllPets()) {
+								pet->ApplySpellBuff(s->spell_id);
 							}
 						}
 
@@ -2623,8 +2623,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 								b->BuffFadeBySpellID(s->spell_id);
 
 								if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-									if (b->HasPet()) {
-										b->GetPet()->BuffFadeBySpellID(s->spell_id);
+									for (auto *pet : b->GetAllPets()) {
+										pet->BuffFadeBySpellID(s->spell_id);
 									}
 								}
 							}
@@ -2637,8 +2637,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 						}
 
 						if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-							if (c->HasPet()) {
-								c->GetPet()->BuffFadeBySpellID(s->spell_id);
+							for (auto *pet : c->GetAllPets()) {
+								pet->BuffFadeBySpellID(s->spell_id);
 							}
 						}
 
@@ -2662,8 +2662,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 								m->ApplySpellBuff(s->spell_id);
 
 								if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-									if (m->HasPet()) {
-										m->GetPet()->ApplySpellBuff(s->spell_id);
+									for (auto *pet : m->GetAllPets()) {
+										pet->ApplySpellBuff(s->spell_id);
 									}
 								}
 
@@ -2672,8 +2672,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 								m->BuffFadeBySpellID(s->spell_id);
 
 								if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-									if (m->HasPet()) {
-										m->GetPet()->BuffFadeBySpellID(s->spell_id);
+									for (auto *pet : m->GetAllPets()) {
+										pet->BuffFadeBySpellID(s->spell_id);
 									}
 								}
 
@@ -2699,8 +2699,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 								m.member->ApplySpellBuff(s->spell_id);
 
 								if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-									if (m.member->HasPet()) {
-										m.member->GetPet()->ApplySpellBuff(s->spell_id);
+									for (auto *pet : m.member->GetAllPets()) {
+										pet->ApplySpellBuff(s->spell_id);
 									}
 								}
 
@@ -2709,8 +2709,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 								m.member->BuffFadeBySpellID(s->spell_id);
 
 								if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-									if (m.member->HasPet()) {
-										m.member->GetPet()->BuffFadeBySpellID(s->spell_id);
+									for (auto *pet : m.member->GetAllPets()) {
+										pet->BuffFadeBySpellID(s->spell_id);
 									}
 								}
 
@@ -2731,8 +2731,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 									b->ApplySpellBuff(s->spell_id);
 
 									if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-										if (b->HasPet()) {
-											b->GetPet()->ApplySpellBuff(s->spell_id);
+										for (auto *pet : b->GetAllPets()) {
+											pet->ApplySpellBuff(s->spell_id);
 										}
 									}
 								}
@@ -2745,8 +2745,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 							}
 
 							if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-								if (c.second->HasPet()) {
-									c.second->GetPet()->ApplySpellBuff(s->spell_id);
+								for (auto *pet : c.second->GetAllPets()) {
+									pet->ApplySpellBuff(s->spell_id);
 								}
 							}
 
@@ -2759,8 +2759,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 									b->BuffFadeBySpellID(s->spell_id);
 
 									if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-										if (b->HasPet()) {
-											b->GetPet()->BuffFadeBySpellID(s->spell_id);
+										for (auto *pet : b->GetAllPets()) {
+											pet->BuffFadeBySpellID(s->spell_id);
 										}
 									}
 								}
@@ -2773,8 +2773,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 							}
 
 							if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-								if (c.second->HasPet()) {
-									c.second->GetPet()->BuffFadeBySpellID(s->spell_id);
+								for (auto *pet : c.second->GetAllPets()) {
+									pet->BuffFadeBySpellID(s->spell_id);
 								}
 							}
 
@@ -2794,8 +2794,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 									b->ApplySpellBuff(s->spell_id);
 
 									if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-										if (b->HasPet()) {
-											b->GetPet()->ApplySpellBuff(s->spell_id);
+										for (auto *pet : b->GetAllPets()) {
+											pet->ApplySpellBuff(s->spell_id);
 										}
 									}
 								}
@@ -2808,8 +2808,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 							}
 
 							if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-								if (c.second->HasPet()) {
-									c.second->GetPet()->ApplySpellBuff(s->spell_id);
+								for (auto *pet : c.second->GetAllPets()) {
+									pet->ApplySpellBuff(s->spell_id);
 								}
 							}
 
@@ -2822,8 +2822,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 									b->BuffFadeBySpellID(s->spell_id);
 
 									if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-										if (b->HasPet()) {
-											b->GetPet()->BuffFadeBySpellID(s->spell_id);
+										for (auto *pet : b->GetAllPets()) {
+											pet->BuffFadeBySpellID(s->spell_id);
 										}
 									}
 								}
@@ -2836,8 +2836,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 							}
 
 							if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-								if (c.second->HasPet()) {
-									c.second->GetPet()->BuffFadeBySpellID(s->spell_id);
+								for (auto *pet : c.second->GetAllPets()) {
+									pet->BuffFadeBySpellID(s->spell_id);
 								}
 							}
 
@@ -2857,8 +2857,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 								b->ApplySpellBuff(s->spell_id);
 
 								if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-									if (b->HasPet()) {
-										b->GetPet()->ApplySpellBuff(s->spell_id);
+									for (auto *pet : b->GetAllPets()) {
+										pet->ApplySpellBuff(s->spell_id);
 									}
 								}
 							}
@@ -2871,8 +2871,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 						}
 
 						if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-							if (c->HasPet()) {
-								c->GetPet()->ApplySpellBuff(s->spell_id);
+							for (auto *pet : c->GetAllPets()) {
+								pet->ApplySpellBuff(s->spell_id);
 							}
 						}
 
@@ -2885,8 +2885,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 								b->BuffFadeBySpellID(s->spell_id);
 
 								if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-									if (b->HasPet()) {
-										b->GetPet()->BuffFadeBySpellID(s->spell_id);
+									for (auto *pet : b->GetAllPets()) {
+										pet->BuffFadeBySpellID(s->spell_id);
 									}
 								}
 							}
@@ -2899,8 +2899,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 						}
 
 						if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-							if (c->HasPet()) {
-								c->GetPet()->BuffFadeBySpellID(s->spell_id);
+							for (auto *pet : c->GetAllPets()) {
+								pet->BuffFadeBySpellID(s->spell_id);
 							}
 						}
 
@@ -3245,8 +3245,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 							b->ApplySpellBuff(s->spell_id);
 
 							if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-								if (b->HasPet()) {
-									b->GetPet()->ApplySpellBuff(s->spell_id);
+								for (auto *pet : b->GetAllPets()) {
+									pet->ApplySpellBuff(s->spell_id);
 								}
 							}
 						}
@@ -3259,8 +3259,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 					}
 
 					if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-						if (c.second->HasPet()) {
-							c.second->GetPet()->ApplySpellBuff(s->spell_id);
+						for (auto *pet : c.second->GetAllPets()) {
+							pet->ApplySpellBuff(s->spell_id);
 						}
 					}
 				} else if (s->update_type == WWSpellUpdateType_Remove) {
@@ -3271,8 +3271,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 							b->BuffFadeBySpellID(s->spell_id);
 
 							if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-								if (b->HasPet()) {
-									b->GetPet()->BuffFadeBySpellID(s->spell_id);
+								for (auto *pet : b->GetAllPets()) {
+									pet->BuffFadeBySpellID(s->spell_id);
 								}
 							}
 						}
@@ -3285,8 +3285,8 @@ void WorldServer::HandleMessage(uint16 opcode, const EQ::Net::Packet &p)
 					}
 
 					if (RuleB(Zone, AllowCrossZoneSpellsOnPets)) {
-						if (c.second->HasPet()) {
-							c.second->GetPet()->BuffFadeBySpellID(s->spell_id);
+						for (auto *pet : c.second->GetAllPets()) {
+							pet->BuffFadeBySpellID(s->spell_id);
 						}
 					}
 				}

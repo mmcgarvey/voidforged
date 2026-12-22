@@ -61,4 +61,9 @@ bool        TrioRestoreGems(Client *c, uint32 bits, int *memorized = nullptr, in
 
 void command_trio(Client *c, const Seperator *sep);
 
+// Dormant spellbook (VF 2026-12-20): spells of absent classes leave the book and come back with the class
+bool TrioClassesCast(uint32 bits, uint32 spell_id);
+int  TrioSpellbookNeed(Client *c, uint32 bits);
+int  TrioSyncSpellbook(Client *c, bool update_client);
+
 #endif

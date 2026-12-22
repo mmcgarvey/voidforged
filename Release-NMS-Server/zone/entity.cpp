@@ -695,8 +695,12 @@ void EntityList::AddNPC(NPC *npc, bool send_spawn_packet, bool dont_queue)
 		}
 	}
 
-	npc_list.emplace(std::pair<uint16, NPC *>(npc->GetID(), npc));
-	mob_list.emplace(std::pair<uint16, Mob *>(npc->GetID(), npc));
+	// NMS 12-21: log if the id is somehow still taken (GetFreeID now prevents it); emplace would keep the old entry
+	const bool npc_added = npc_list.emplace(std::pair<uint16, NPC *>(npc->GetID(), npc)).second;
+	const bool mob_added = mob_list.emplace(std::pair<uint16, Mob *>(npc->GetID(), npc)).second;
+	if (!npc_added || !mob_added) {
+		LogError("NMS AddNPC: entity id [{}] already in use when adding [{}]", npc->GetID(), npc->GetCleanName());
+	}
 
 	entity_list.ScanCloseMobs(npc);
 
@@ -1302,9 +1306,25 @@ uint16 EntityList::GetFreeID()
 		}
 	}
 
-	uint16 newid = free_ids.front();
-	free_ids.pop();
-	return newid;
+	// NMS 12-21: an id can be queued twice (a dead NPC and its corpse share the NPC's id; when the corpse
+	// goes first it frees the id, then removing the NPC frees it again). Handing the same id to two NPCs
+	// made AddNPC's emplace keep the old entry, leaving npc_list pointing at a deleted NPC (Seb IsPet crashes).
+	// Never hand out an id that any list still holds.
+	while (!free_ids.empty()) {
+		uint16 newid = free_ids.front();
+		free_ids.pop();
+		if (GetID(newid) == nullptr && !npc_list.count(newid) && !client_list.count(newid)) {
+			return newid;
+		}
+		LogError("NMS GetFreeID: id [{}] was queued but is still in use; skipped", newid);
+	}
+
+	uint16 newid = 1500;
+	while (true) {
+		newid++;
+		if (GetID(newid) == nullptr && !npc_list.count(newid) && !client_list.count(newid))
+			return newid;
+	}
 }
 
 // if no language skill is specified, sent with 100 skill

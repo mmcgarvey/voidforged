@@ -50,6 +50,7 @@ extern volatile bool RunLoops;
 #include "position.h"
 #include "worldserver.h"
 #include "zonedb.h"
+#include "trio_loadouts.h"
 #include "petitions.h"
 #include "command.h"
 #include "water_map.h"
@@ -13737,8 +13738,10 @@ std::vector<Mob*> Client::GetApplySpellList(
 					if (m.member && m.member->IsClient() && (!is_raid_group_only || r->GetGroup(m.member) == group_id)) {
 						l.push_back(m.member);
 
-						if (allow_pets && m.member->HasPet()) {
-							l.push_back(m.member->GetPet());
+						if (allow_pets) {
+							for (auto *pet : m.member->GetAllPets()) {
+								l.push_back(pet);
+							}
 						}
 
 						if (allow_bots) {
@@ -13759,8 +13762,10 @@ std::vector<Mob*> Client::GetApplySpellList(
 				if (m && m->IsClient()) {
 					l.push_back(m->CastToClient());
 
-					if (allow_pets && m->HasPet()) {
-						l.push_back(m->GetPet());
+					if (allow_pets) {
+						for (auto *pet : m->GetAllPets()) {
+							l.push_back(pet);
+						}
 					}
 
 					if (allow_bots) {
@@ -13775,8 +13780,10 @@ std::vector<Mob*> Client::GetApplySpellList(
 	} else {
 		l.push_back(this);
 
-		if (allow_pets && HasPet()) {
-			l.push_back(GetPet());
+		if (allow_pets) {
+			for (auto *pet : GetAllPets()) {
+				l.push_back(pet);
+			}
 		}
 
 		if (allow_bots) {
@@ -13893,6 +13900,9 @@ void Client::AutoLearnForLevel()
 			Message(Chat::White, fmt::format("Your skills have been trained to their limits for level {}.", level).c_str());
 		}
 	}
+
+	// Trio Loadouts: spells of absent classes go dormant, the current classes' dormant spells come back (VF 2026-12-20)
+	TrioSyncSpellbook(this, true);
 
 	if (RuleB(Custom, AutoScribeSpells)) {
 		ScribeSpells(1, level);
@@ -14692,6 +14702,16 @@ void Client::ApplyClassesChange(uint32 new_bits, bool eject_unusable_gear)
 
 	// Persist the AA ranks owned now (usable by the old classes) before they leave memory
 	SaveAA();
+
+	// AAs the client was told the old classes can use (SendAlternateAdvancementWithdraw below, VF 2026-12-20)
+	std::vector<int> aa_usable_before;
+	if (zone) {
+		for (auto &aa : zone->aa_abilities) {
+			if (aa.second && CanUseAlternateAdvancementRank(aa.second->first)) {
+				aa_usable_before.push_back(aa.first);
+			}
+		}
+	}
 	const std::set<uint32> old_aa_spells = ActiveAASpells();
 
 	// Classes: m_pp.classes is the source of truth (Save() rewrites the GestaltClasses bucket from it,
@@ -14797,6 +14817,14 @@ void Client::ApplyClassesChange(uint32 new_bits, bool eject_unusable_gear)
 	SaveAA();
 
 	SendClearPlayerAA();
+	int aa_withdrawn = 0;
+	for (int aa_id : aa_usable_before) {
+		auto it = zone->aa_abilities.find(aa_id);
+		if (it != zone->aa_abilities.end() && it->second && !CanUseAlternateAdvancementRank(it->second->first)) {
+			SendAlternateAdvancementWithdraw(aa_id);
+			++aa_withdrawn;
+		}
+	}
 	SendAlternateAdvancementTable();
 	SendAlternateAdvancementPoints();
 	SendAlternateAdvancementStats();
@@ -14804,7 +14832,7 @@ void Client::ApplyClassesChange(uint32 new_bits, bool eject_unusable_gear)
 	SaveCurrency();
 	Save();
 
-	LogInfo("Classes of [{}] changed [{}] -> [{}]", GetCleanName(), old_bits, new_bits);
+	LogInfo("Classes of [{}] changed [{}] -> [{}], [{}] AAs withdrawn on the client", GetCleanName(), old_bits, new_bits, aa_withdrawn);
 }
 
 std::set<uint32> Client::ActiveAASpells() const
@@ -15393,7 +15421,7 @@ void Client::SendMerchantEnd()
 
 void Client::CheckItemDiscoverability(uint32 item_id)
 {
-	if (!RuleB(Character, EnableDiscoveredItems) || IsDiscovered(item_id)) {
+	if (!RuleB(Character, EnableDiscoveredItems) || GetGM() || IsDiscovered(item_id)) {	// VF: GMs never make discoveries (quest testing)
 		return;
 	}
 

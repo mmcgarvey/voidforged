@@ -1017,6 +1017,21 @@ void DynamicItemsManager::ApplySkillBonuses(const DynamicItemBonuses &d, StatBon
 	b->DamageModifier[SkillFrenzy]     += d.FrenzyDmgPct;
 	b->DamageModifier[SkillBash]       += d.BashDmgPct;
 
+	// Weapon skill % lines also add damage for that skill (user 2026-12-21: high-tier swings already sit at the
+	// to-hit cap, so the skill alone added almost nothing). Share set by Custom:DynSkillPctDamageRatio.
+	const int32 skill_dmg_ratio = RuleI(Custom, DynSkillPctDamageRatio);
+	if (skill_dmg_ratio > 0) {
+		auto skill_dmg = [skill_dmg_ratio](int32 pct) { return pct * skill_dmg_ratio / 100; };
+		b->DamageModifier[Skill1HSlashing] += skill_dmg(d.OneHandSlashingSkillPct);
+		b->DamageModifier[Skill2HSlashing] += skill_dmg(d.TwoHandSlashingSkillPct);
+		b->DamageModifier[Skill1HBlunt]    += skill_dmg(d.OneHandBluntSkillPct);
+		b->DamageModifier[Skill2HBlunt]    += skill_dmg(d.TwoHandBluntSkillPct);
+		b->DamageModifier[Skill1HPiercing] += skill_dmg(d.PiercingSkillPct);
+		b->DamageModifier[Skill2HPiercing] += skill_dmg(d.PiercingSkillPct);
+		b->DamageModifier[SkillHandtoHand] += skill_dmg(d.HandToHandSkillPct);
+		b->DamageModifier[SkillArchery]    += skill_dmg(d.ArcherySkillPct);
+	}
+
 	// Critical hits; HIGHEST_SKILL + 1 is the "all skills" slot
 	b->CriticalSpellChance                       += d.SpellCritChancePct;
 	b->SpellCritDmgIncrease                      += d.SpellCritDmgPct;

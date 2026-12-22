@@ -1307,6 +1307,7 @@ RULE_INT(Custom,    DynamicItemCritChancePctCap,			50, "Cap on each dynamic item
 RULE_INT(Custom,    DynSpellHasteCap,						25, "Cap on the Spell Haste % total from dynamic items (the 50% spell haste cap with focus effects still applies). 0 = no cap.")
 RULE_INT(Custom,    DynManaEfficiencyCap,					30, "Cap on the Mana Efficiency % (spell mana cost reduction) total from dynamic items. 0 = no cap.")
 RULE_INT(Custom,    DynTwincastCap,						75, "Cap on the Twincast % total from dynamic items: chance a direct damage or direct heal spell casts again. 0 = no cap.")
+RULE_INT(Custom,    DynSkillPctDamageRatio,				50, "Weapon skill % lines on dynamic items (1H/2H Slashing, 1H/2H Blunt, Piercing, Hand to Hand, Archery) also add this % of their value as damage % for that skill. 50 = a 12% line adds +6% damage. 0 = off.")
 // Resurrection Weakness: a rez with sickness restores full HP, mana and endurance, and Resurrection Sickness becomes a short weakness
 RULE_BOOL(Custom,   RezWeaknessEnabled,						true, "Rez to full HP, mana and endurance; Resurrection Sickness drops its stat losses and instead cuts melee damage, spell damage and healing done by RezWeaknessPct for RezWeaknessSeconds.")
 RULE_INT(Custom,    RezWeaknessPct,							35, "Percent less melee damage, spell damage and healing done while Resurrection Sickness is on a player (RezWeaknessEnabled).")

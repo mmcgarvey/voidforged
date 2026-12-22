@@ -6971,7 +6971,7 @@ bool Mob::TryTriggerOnCastProc(uint16 focusspellid, uint16 spell_id, uint16 proc
 			Mob* pet_target_override = entity_list.GetMob(GetSpellImpliedTargetID(proc_spellid,(GetTarget() ?  GetTarget()->GetID() : GetID())));
 			if (pet_target_override) {
 				proc_target = pet_target_override;
-				LogDebug("Sympathetic Proc found new target with Implied Targeting for pet spell: [{}]", new_target->GetCleanName());
+				LogDebug("Sympathetic Proc found new target with Implied Targeting for pet spell: [{}]", pet_target_override->GetCleanName());
 			}
 		}
 

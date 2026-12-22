@@ -60,6 +60,14 @@ void Mob::CalcBonuses()
 	rooted = FindType(SE_Root);
 }
 
+static void CapEquipmentShielding(StatBonuses &bonuses)
+{
+	// Set bonus affixes add shielding after the per-item caps; hold the totals to the rule caps
+	bonuses.SpellShield     = std::min(bonuses.SpellShield, RuleI(Character, ItemSpellShieldingCap));
+	bonuses.MeleeMitigation = std::min(bonuses.MeleeMitigation, RuleI(Character, ItemShieldingCap));
+	bonuses.DoTShielding    = std::min(bonuses.DoTShielding, RuleI(Character, ItemDoTShieldingCap));
+}
+
 void NPC::CalcBonuses()
 {
 	memset(&itembonuses, 0, sizeof(StatBonuses));
@@ -71,6 +79,7 @@ void NPC::CalcBonuses()
 
 	// Players' main pets: pet bag % rolls and tier sets work as they do for the owner, under the same caps
 	CheckPetArmorSetBonuses(&itembonuses);
+	CapEquipmentShielding(itembonuses);
 	if (UsesDynamicItemBonuses()) {
 		DynamicItemsManager::CapBonuses(dynamic_item_bonuses);
 		DynamicItemsManager::ApplySkillBonuses(dynamic_item_bonuses, &itembonuses);
@@ -96,10 +105,7 @@ void Client::CalcBonuses()
 	DynamicItemsManager::CapBonuses(dynamic_item_bonuses);
 	DynamicItemsManager::ApplySkillBonuses(dynamic_item_bonuses, &itembonuses);
 	NmsParagonApplyBonuses(this, &itembonuses); // AA heroic stats count as item heroics
-	// Set bonus affixes add shielding after the per-item caps; hold the totals to the rule caps
-	itembonuses.SpellShield     = std::min(itembonuses.SpellShield, RuleI(Character, ItemSpellShieldingCap));
-	itembonuses.MeleeMitigation = std::min(itembonuses.MeleeMitigation, RuleI(Character, ItemShieldingCap));
-	itembonuses.DoTShielding    = std::min(itembonuses.DoTShielding, RuleI(Character, ItemDoTShieldingCap));
+	CapEquipmentShielding(itembonuses);
 	CalcHeroicBonuses(&itembonuses);
 	CalcEdibleBonuses(&itembonuses);
 	CalcSpellBonuses(&spellbonuses);
@@ -5204,7 +5210,7 @@ void Mob::NegateSpellEffectBonuses(uint16 spell_id)
 					if (negate_spellbonus) {
 						spellbonuses.MeleeThresholdGuard[SBIndex::THRESHOLDGUARD_MITIGATION_PERCENT] = effect_value;
 						spellbonuses.MeleeThresholdGuard[SBIndex::THRESHOLDGUARD_BUFFSLOT]           = -1;
-						spellbonuses.MeleeThresholdGuard[SBIndex::THRESHOLDGUARD_BUFFSLOT]           = effect_value;
+						spellbonuses.MeleeThresholdGuard[SBIndex::THRESHOLDGUARD_MIN_DMG_TO_TRIGGER] = effect_value;
 					}
 
 					break;
@@ -5213,7 +5219,7 @@ void Mob::NegateSpellEffectBonuses(uint16 spell_id)
 					if (negate_spellbonus) {
 						spellbonuses.SpellThresholdGuard[SBIndex::THRESHOLDGUARD_MITIGATION_PERCENT] = effect_value;
 						spellbonuses.SpellThresholdGuard[SBIndex::THRESHOLDGUARD_BUFFSLOT]           = -1;
-						spellbonuses.SpellThresholdGuard[SBIndex::THRESHOLDGUARD_BUFFSLOT]           = effect_value;
+						spellbonuses.SpellThresholdGuard[SBIndex::THRESHOLDGUARD_MIN_DMG_TO_TRIGGER] = effect_value;
 					}
 
 					break;

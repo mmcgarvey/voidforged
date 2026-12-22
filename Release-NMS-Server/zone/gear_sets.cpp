@@ -27,7 +27,7 @@ namespace {
 	}
 
 	// Where a set piece may be found: worn, the general slots and the bags in them (not the cursor or bank)
-	std::vector<int16> SearchSlots(Client *c)
+	std::vector<int16> SearchSlots(Client *c, uint64 excluded_bags)
 	{
 		std::vector<int16> slots;
 		for (int16 s = EQ::invslot::EQUIPMENT_BEGIN; s <= EQ::invslot::EQUIPMENT_END; ++s) {
@@ -37,7 +37,7 @@ namespace {
 		for (int16 s = EQ::invslot::GENERAL_BEGIN; s <= EQ::invslot::GENERAL_END; ++s) {
 			slots.push_back(s);
 			const auto *bag = inv.GetItem(s);
-			if (bag && bag->IsClassBag()) {
+			if (bag && bag->IsClassBag() && !(excluded_bags & (uint64{1} << s))) {
 				const int16 base = EQ::InventoryProfile::CalcSlotId(s, EQ::invbag::SLOT_BEGIN);
 				for (uint8 b = EQ::invbag::SLOT_BEGIN; b < bag->GetItem()->BagSlots; ++b) {
 					slots.push_back(base + b);
@@ -153,7 +153,14 @@ bool GearSetApply(Client *c, uint8 set_number, bool include_weapons)
 	}
 
 	auto &inv = c->GetInv();
-	const auto search = SearchSlots(c);
+	uint64 pet_bags = 0;
+	for (int id = Class::Warrior; id <= Class::Berserker; ++id) {
+		const int16 slot = c->GetActivePetBagSlot(id);
+		if (slot >= EQ::invslot::GENERAL_BEGIN && slot <= EQ::invslot::GENERAL_END) {
+			pet_bags |= uint64{1} << slot;
+		}
+	}
+	const auto search = SearchSlots(c, pet_bags);
 
 	// 1. Find where each piece is. A piece already in its slot stays; the best match wins, and no item
 	//    is used twice (two identical rings).
@@ -232,24 +239,57 @@ bool GearSetApply(Client *c, uint8 set_number, bool include_weapons)
 		return false;
 	}
 
+	// Empty slots have no saved row. Check the complete proposed pair before popping anything.
+	const auto primary = EQ::invslot::slotPrimary;
+	const auto secondary = EQ::invslot::slotSecondary;
+	auto final_item = [&](int16 slot) -> const EQ::ItemInstance * {
+		auto it = source_of.find(slot);
+		if (it != source_of.end()) {
+			return inv.GetItem(it->second);
+		}
+		return taken.count(slot) ? nullptr : inv.GetItem(slot);
+	};
+	const auto *main_hand = final_item(primary);
+	const bool clear_offhand = include_weapons && main_hand && main_hand->GetItem()->IsType2HWeapon() &&
+		final_item(secondary);
+	if (clear_offhand && source_of.count(secondary)) {
+		free_original();
+		c->Message(Chat::Red, "[NMS] Gear set: the requested offhand conflicts with the two-handed weapon.");
+		return false;
+	}
+	if (clear_offhand) {
+		remember(secondary);
+	}
+
 	std::map<int16, EQ::ItemInstance *> pieces; // source slot -> piece
 	for (const auto &m : moves) {
 		pieces[m.second] = inv.PopItem(m.second);
 	}
 	std::vector<EQ::ItemInstance *> displaced;
+	if (clear_offhand) {
+		if (auto *offhand = inv.PopItem(secondary)) {
+			displaced.push_back(offhand);
+		}
+	}
 	for (const auto &m : moves) {
 		if (auto *cur = inv.PopItem(m.first)) {
 			displaced.push_back(cur);
 		}
 	}
+	bool fits = true;
 	for (const auto &m : moves) {
-		inv.PutItem(m.first, *pieces[m.second]);
+		if (!pieces[m.second] || inv.PutItem(m.first, *pieces[m.second]) == EQ::invslot::SLOT_INVALID) {
+			fits = false;
+			break;
+		}
 	}
 
-	bool fits = true;
 	for (auto *d : displaced) {
+		if (!fits) {
+			break;
+		}
 		const auto *data = d->GetItem();
-		const int16 slot = inv.FindFreeSlot(d->IsClassBag(), false, data->Size, data->ItemType == EQ::item::ItemTypeArrow);
+		const int16 slot = inv.FindFreeSlot(d->IsClassBag(), false, data->Size, data->ItemType == EQ::item::ItemTypeArrow, pet_bags);
 		if (slot == INVALID_INDEX) {
 			fits = false;
 			break;

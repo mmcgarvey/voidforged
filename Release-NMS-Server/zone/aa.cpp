@@ -1132,6 +1132,56 @@ void Client::SendAlternateAdvancementTable() {
 	}
 }
 
+// VF 2026-12-20 (trio swap): OP_ClearAA only clears ownership; the client (Hailstone, RoF2) keeps every rank
+// definition it was sent, and SendAlternateAdvancementTable skips abilities the new classes can't use, so the old
+// trio's AAs stayed defined as usable (classes 0xFFFFFFF): phantom ranks and purchase options until a camp.
+// This resends each rank of such an ability with classes 0, no next rank and grant_only, so it can't be bought.
+void Client::SendAlternateAdvancementWithdraw(int aa_id) {
+	if (!zone) {
+		return;
+	}
+	auto it = zone->aa_abilities.find(aa_id);
+	if (it == zone->aa_abilities.end() || !it->second) {
+		return;
+	}
+	AA::Ability *ability = it->second.get();
+	int max_level = 0;
+	for (AA::Rank *r = ability->first; r; r = r->next) {
+		++max_level;
+	}
+	int level = 0;
+	for (AA::Rank *rank = ability->first; rank; rank = rank->next) {
+		++level;
+		auto outapp = new EQApplicationPacket(OP_SendAATable, sizeof(AARankInfo_Struct));
+		auto aai = (AARankInfo_Struct *) outapp->pBuffer;
+		aai->id               = rank->id;
+		aai->upper_hotkey_sid = rank->upper_hotkey_sid;
+		aai->lower_hotkey_sid = rank->lower_hotkey_sid;
+		aai->title_sid        = rank->title_sid;
+		aai->desc_sid         = rank->desc_sid;
+		aai->level_req        = rank->level_req;
+		aai->cost             = rank->cost;
+		aai->seq              = aa_id;
+		aai->current_level    = level;
+		aai->type             = ability->type;
+		aai->spell            = rank->spell;
+		aai->spell_type       = rank->spell_type;
+		aai->spell_refresh    = rank->recast_time;
+		aai->classes          = 0;
+		aai->max_level        = max_level;
+		aai->prev_id          = rank->prev_id;
+		aai->next_id          = -1;
+		aai->total_cost       = rank->total_cost;
+		aai->expansion        = rank->expansion;
+		aai->category         = ability->category;
+		aai->charges          = ability->charges;
+		aai->grant_only       = 1;
+		aai->total_effects    = 0;
+		aai->total_prereqs    = 0;
+		FastQueuePacket(&outapp);
+	}
+}
+
 void Client::SendAlternateAdvancementRank(int aa_id, int level) {
 	if(!zone)
 		return;

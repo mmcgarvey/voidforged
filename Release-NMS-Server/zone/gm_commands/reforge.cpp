@@ -73,6 +73,14 @@ namespace {
 		database.SaveInventory(c->CharacterID(), inst, slot_id);
 		c->SendItemPacket(slot_id, inst, ItemPacketTrade);
 		c->CalcBonuses();
+		if (slot_id >= EQ::invbag::GENERAL_BAGS_BEGIN && slot_id <= EQ::invbag::GENERAL_BAGS_END) {
+			const auto parent = EQ::InventoryProfile::CalcSlotId(slot_id);
+			for (int id = Class::Warrior; id <= Class::Berserker; ++id) {
+				if (parent == c->GetActivePetBagSlot(id)) {
+					c->DoPetBagResync(id);
+				}
+			}
+		}
 	}
 
 	// The line of this item that's reforged now (or the seed's original line, if kept so far)

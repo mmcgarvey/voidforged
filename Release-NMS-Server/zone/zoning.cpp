@@ -498,8 +498,9 @@ void Client::DoZoneSuccess(ZoneChange_Struct *zc, uint16 zone_id, uint32 instanc
 	/* Dont clear aggro until the zone is successful */
 	entity_list.RemoveFromHateLists(this);
 
-	if(GetPet())
-		entity_list.RemoveFromHateLists(GetPet());
+	for (auto *pet : GetAllPets()) {
+		entity_list.RemoveFromHateLists(pet);
+	}
 
 	if (GetPendingDzInviteID() != 0)
 	{
@@ -711,12 +712,10 @@ void Client::ProcessMovePC(uint32 zoneID, uint32 instance_id, float x, float y, 
 			return;
 		}
 
-		if(zm != SummonPC && GetPetID() != 0) {
-			//if they have a pet and they are staying in zone, move with them
-			Mob *p = GetPet();
-			if(p != nullptr){
-				p->SetPetOrder(SPO_Follow);
-				p->GMMove(x+15, y, z);	//so it dosent have to run across the map.
+		if (zm != SummonPC) {
+			for (auto *pet : GetAllPets()) {
+				pet->SetPetOrder(SPO_Follow);
+				pet->GMMove(x + 15, y, z);
 			}
 		}
 	}

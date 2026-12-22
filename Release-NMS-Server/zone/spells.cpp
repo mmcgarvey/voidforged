@@ -937,6 +937,7 @@ bool Mob::DoCastingChecksOnTarget(bool check_on_casting, int32 spell_id, Mob *sp
 		if (spells[spell_id].target_type == ST_AEClientV1 ||
 			spells[spell_id].target_type == ST_AECaster ||
 			spells[spell_id].target_type == ST_Ring ||
+			spells[spell_id].target_type == ST_Directional ||	// NMS 12-21: procs (Hail of Arrows set bonus) reach here with no target by design; ConeDirectional checks each target
 			spells[spell_id].target_type == ST_Beam) {
 			return true;
 		}
@@ -2455,7 +2456,7 @@ bool Mob::DetermineSpellTargets(uint16 spell_id, Mob *&spell_target, Mob *&ae_ce
 
 			if(spell_target != this)
 			{
-				if(spell_target == GetPet())
+				if (is_my_pet)
 				{
 					CastAction = SingleTarget;
 				}

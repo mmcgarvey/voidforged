@@ -194,6 +194,136 @@ std::vector<std::string> TrioUnusableWorn(Client *c)
 	return out;
 }
 
+// ------------------------------------------------------------------------------------------- dormant spellbook
+// VF 2026-12-20: the book holds 720 spells (fixed in both clients), so a trio's book can't also carry the spells of
+// every class the character held before. Like dormant AAs: a spell some class can cast but none of the current
+// classes can is moved out of the book into the character's dormant list (bucket trio_dormant_spells); it comes
+// back as soon as the classes can cast it again. Nothing is deleted, nothing has to be bought or scribed again.
+// Spells no class can cast (odd GM scribes) and spells any current class can cast stay where they are.
+// Runs from AutoLearnForLevel (zone-in, level-up, class change) before auto-scribe, so it also fixes full books
+// without a swap.
+
+static const char *TRIO_DORMANT_SPELLS_KEY = "trio_dormant_spells";
+
+static bool TrioAnyClassCasts(uint32 spell_id)
+{
+	if (!IsValidSpell(spell_id)) {
+		return false;
+	}
+	for (int c = Class::Warrior; c <= Class::Berserker; ++c) {
+		if (spells[spell_id].classes[c - 1] < 255) {
+			return true;
+		}
+	}
+	return false;
+}
+
+bool TrioClassesCast(uint32 bits, uint32 spell_id)
+{
+	if (!IsValidSpell(spell_id)) {
+		return false;
+	}
+	for (int c = Class::Warrior; c <= Class::Berserker; ++c) {
+		if ((bits & GetPlayerClassBit(c)) && spells[spell_id].classes[c - 1] < 255) {
+			return true;
+		}
+	}
+	return false;
+}
+
+static std::set<uint32> TrioLoadDormantSpells(Client *c)
+{
+	std::set<uint32> out;
+	for (const auto &s : Strings::Split(c->GetBucket(TRIO_DORMANT_SPELLS_KEY), ',')) {
+		const uint32 id = Strings::ToUnsignedInt(s);
+		if (IsValidSpell(id)) {
+			out.insert(id);
+		}
+	}
+	return out;
+}
+
+static void TrioSaveDormantSpells(Client *c, const std::set<uint32> &d)
+{
+	std::vector<std::string> v;
+	for (uint32 id : d) {
+		v.push_back(std::to_string(id));
+	}
+	if (v.empty()) {
+		c->DeleteBucket(TRIO_DORMANT_SPELLS_KEY);
+	} else {
+		c->SetBucket(TRIO_DORMANT_SPELLS_KEY, Strings::Implode(",", v));
+	}
+}
+
+// Book slots classes bits would use: spells they can cast (book + dormant) plus spells no class can cast
+int TrioSpellbookNeed(Client *c, uint32 bits)
+{
+	std::set<uint32> need;
+	for (int i = 0; i < EQ::spells::SPELLBOOK_SIZE; ++i) {
+		const uint32 id = c->GetPP().spell_book[i];
+		if (IsValidSpell(id) && (TrioClassesCast(bits, id) || !TrioAnyClassCasts(id))) {
+			need.insert(id);
+		}
+	}
+	for (uint32 id : TrioLoadDormantSpells(c)) {
+		if (TrioClassesCast(bits, id)) {
+			need.insert(id);
+		}
+	}
+	return (int) need.size();
+}
+
+int TrioSyncSpellbook(Client *c, bool update_client)
+{
+	if (!c) {
+		return 0;
+	}
+	const uint32 bits = c->GetClassesBits();
+	std::set<uint32> dormant = TrioLoadDormantSpells(c);
+	const size_t dormant_before = dormant.size();
+	int moved_out = 0, moved_in = 0;
+
+	for (int slot = 0; slot < EQ::spells::SPELLBOOK_SIZE; ++slot) {
+		const uint32 id = c->GetPP().spell_book[slot];
+		if (IsValidSpell(id) && TrioAnyClassCasts(id) && !TrioClassesCast(bits, id)) {
+			dormant.insert(id);
+			c->UnscribeSpell(slot, update_client, true);
+			++moved_out;
+		}
+	}
+	for (auto it = dormant.begin(); it != dormant.end();) {
+		if (!TrioClassesCast(bits, *it)) {
+			++it;
+			continue;
+		}
+		if (c->HasSpellScribed(*it)) {
+			it = dormant.erase(it);
+			continue;
+		}
+		const int slot = c->GetNextAvailableSpellBookSlot();
+		if (slot < 0) {
+			break; // book full: the rest stay dormant (and owned) until there is room
+		}
+		c->ScribeSpell(static_cast<uint16>(*it), slot, update_client, true);
+		it = dormant.erase(it);
+		++moved_in;
+	}
+
+	if (moved_out || moved_in || dormant.size() != dormant_before) {
+		// the dormant list first: a crash in between leaves a spell in both places, never in neither
+		TrioSaveDormantSpells(c, dormant);
+		c->SaveSpells();
+		LogInfo("Trio spellbook [{}] classes [{}]: [{}] to dormant, [{}] back in the book, [{}] dormant",
+			c->GetCleanName(), TrioClassString(bits), moved_out, moved_in, dormant.size());
+		if (update_client && (moved_out || moved_in)) {
+			c->Message(Chat::White, fmt::format("Spellbook: {} spells set aside for your other classes, {} returned.",
+				moved_out, moved_in).c_str());
+		}
+	}
+	return moved_out + moved_in;
+}
+
 std::string TrioGemsKey(uint32 bits)
 {
 	return fmt::format("trio_gems_{}", bits);
@@ -204,10 +334,18 @@ void TrioSaveGems(Client *c, uint32 bits)
 	if (!c || !bits) {
 		return;
 	}
+	// VF 2026-12-20: an empty gem keeps what was saved for it before, so a restore that could not place a spell
+	// (not in the book yet) never wipes the saved line-up; a gem the player filled with another spell replaces it.
+	const auto prev = Strings::Split(c->GetBucket(TrioGemsKey(bits)), ',');
 	std::vector<std::string> ids;
 	for (int gem = 0; gem < EQ::spells::SPELL_GEM_COUNT; ++gem) {
 		const uint32 spell_id = c->GetPP().mem_spells[gem];
-		ids.push_back(std::to_string(IsValidSpell(spell_id) ? spell_id : 0));
+		uint32 keep = IsValidSpell(spell_id) ? spell_id : 0;
+		if (!keep && gem < (int) prev.size()) {
+			const uint32 was = Strings::ToUnsignedInt(prev[gem]);
+			keep = IsValidSpell(was) ? was : 0;
+		}
+		ids.push_back(std::to_string(keep));
 	}
 	c->SetBucket(TrioGemsKey(bits), Strings::Implode(",", ids));
 }
@@ -248,6 +386,80 @@ bool TrioRestoreGems(Client *c, uint32 bits, int *memorized, int *skipped)
 	return true;
 }
 
+// VF 2026-12-20: after every swap, prove the AA state matches the saved rows. Every DB row is either active at
+// exactly its stored rank (the new classes can use it) or dormant (they can't); unspent points don't change; no
+// running AA cooldown is lost. A mismatch is logged and the player is told to camp (nothing is refunded or bought).
+struct TrioAACheck {
+	uint32                 aapoints = 0;
+	std::map<int, uint32>  cooldowns; // AA timer id -> remaining seconds
+};
+
+TrioAACheck TrioAASnapshot(Client *c)
+{
+	TrioAACheck s;
+	s.aapoints = c->GetPP().aapoints;
+	std::vector<std::pair<pTimerType, PersistentTimer *>> pts;
+	c->GetPTimers().ToVector(pts);
+	for (auto &p : pts) {
+		if (p.first >= pTimerAAStart && p.first <= pTimerAAEnd && p.second && p.second->GetRemainingTime() > 0) {
+			s.cooldowns[p.first - pTimerAAStart] = p.second->GetRemainingTime();
+		}
+	}
+	return s;
+}
+
+void TrioVerifyAAs(Client *c, const TrioAACheck &before, uint32 old_bits, uint32 new_bits)
+{
+	if (!zone) {
+		return;
+	}
+	std::vector<std::string> bad;
+	const auto rows = CharacterAlternateAbilitiesRepository::GetWhere(database, fmt::format("`id` = {}", c->CharacterID()));
+	size_t active_rows = 0;
+	for (const auto &e : rows) {
+		auto rank = zone->GetAlternateAdvancementRank(e.aa_id);
+		if (!rank || !rank->base_ability) {
+			continue;
+		}
+		const uint32 ability_id = rank->base_ability->id;
+		auto at = rank->base_ability->GetRankByPointsSpent(e.aa_value);
+		const bool usable = at && c->CanUseAlternateAdvancementRank(at);
+		auto it = c->GetAAs().find(ability_id);
+		if (usable) {
+			++active_rows;
+			if (it == c->GetAAs().end() || it->second.first != e.aa_value) {
+				bad.push_back(fmt::format("AA {} rank {} not active (has {})", ability_id, e.aa_value,
+					it == c->GetAAs().end() ? 0 : it->second.first));
+			}
+		} else if (!c->IsDormantAA(ability_id) || it != c->GetAAs().end()) {
+			bad.push_back(fmt::format("AA {} rank {} should be dormant", ability_id, e.aa_value));
+		}
+	}
+	if (c->GetAAs().size() != active_rows) {
+		bad.push_back(fmt::format("{} AAs active vs {} usable rows", c->GetAAs().size(), active_rows));
+	}
+	const auto after = TrioAASnapshot(c);
+	if (after.aapoints != before.aapoints) {
+		bad.push_back(fmt::format("unspent AA points {} -> {}", before.aapoints, after.aapoints));
+	}
+	for (const auto &cd : before.cooldowns) {
+		auto it = after.cooldowns.find(cd.first);
+		if (it == after.cooldowns.end() || it->second + 2 < cd.second) {
+			bad.push_back(fmt::format("AA timer {} lost its cooldown", cd.first));
+		}
+	}
+	if (bad.empty()) {
+		LogInfo("Trio AA check [{}] [{}] -> [{}] OK: [{}] active, [{}] dormant, [{}] points, [{}] cooldowns kept",
+			c->GetCleanName(), TrioClassString(old_bits), TrioClassString(new_bits), active_rows, c->DormantAACount(),
+			after.aapoints, before.cooldowns.size());
+		return;
+	}
+	LogError("Trio AA check [{}] [{}] -> [{}] FAILED: {}", c->GetCleanName(), TrioClassString(old_bits),
+		TrioClassString(new_bits), Strings::Implode("; ", bad));
+	c->Message(Chat::Red, "[Trio] Your Alternate Advancement list didn't reload cleanly. Nothing was lost: please camp "
+		"and log back in, and tell a GM.");
+}
+
 bool TrioSwap(Client *c, uint32 new_bits, bool allow_zone)
 {
 	if (!c) {
@@ -260,10 +472,20 @@ bool TrioSwap(Client *c, uint32 new_bits, bool allow_zone)
 		return false;
 	}
 
+	// The incoming trio's spells (book + dormant) must fit the 720-slot book, or nothing changes
+	const int book_need = TrioSpellbookNeed(c, new_bits);
+	if (book_need > EQ::spells::SPELLBOOK_SIZE) {
+		c->Message(Chat::Red, fmt::format("[Trio] You can't swap to {}: its spells need {} spellbook slots and the book holds {}. Nothing was changed.",
+			TrioClassString(new_bits), book_need, EQ::spells::SPELLBOOK_SIZE).c_str());
+		return false;
+	}
+
 	{
 		LockGuard lock(c->CharacterID());
 		TrioSaveGems(c, old_bits);
+		const TrioAACheck before = TrioAASnapshot(c);
 		c->ApplyClassesChange(new_bits, false);
+		TrioVerifyAAs(c, before, old_bits, new_bits);
 		TrioRestoreGems(c, new_bits);
 		last_swap[c->CharacterID()] = time(nullptr);
 	}

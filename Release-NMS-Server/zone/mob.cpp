@@ -4843,14 +4843,18 @@ bool Mob::CanThisClassTripleAttack() const
 	}
 }
 
-// Players, and players' main pets (pet bag % rolls and set bonuses; swarm pets have no pet bag)
+// Players and all registered combat pets qualify, regardless of summon order.
 bool Mob::UsesDynamicItemBonuses()
 {
 	if (IsClient()) {
 		return true;
 	}
-	Mob *owner = IsNPC() ? GetOwner() : nullptr;
-	return owner && owner->IsClient() && owner->GetPetID() == GetID();
+	if (!IsNPC() || IsCharmed() || IsFamiliar() || CastToNPC()->GetSwarmInfo()) {
+		return false;
+	}
+
+	Mob *owner = GetOwner();
+	return owner && owner->IsClient() && owner->IsMyPet(this);
 }
 
 uint32 Mob::GetClassesBits() const
