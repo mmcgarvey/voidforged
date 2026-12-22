@@ -348,3 +348,10 @@ Checked free on live 2026-12-21 (read-only SELECTs). User 12-21: C++ engine, rin
 | aug types | 27 loose (fits no slot), 28 Rune A, 29 Rune B | no live item uses bits 27-29 (type 30 is in use). Tier rings 941701-961716: socket 3 = 28, socket 4 = 29 |
 | tables / buckets | nms_rune_words, nms_rune_drops; buckets rw_cd_*, rw_first_<zone>_<Name>, rw_quest_<key> | phase 4 drop sources + quest reward claims (staged 12-21) |
 | data buckets | rw_cd_* | per-word cooldowns |
+
+## Rift 501+ Withering (2026-12-22)
+
+| Table | Ids | Use |
+| --- | --- | --- |
+| spells_new (client) | 44925 (44923-44924, 44926-44929 spare) | Withering: -30% healing received, copy of Hand of Decay 11303. Staged 12-22 Sunday step 69_withering (not yet checked free on live: the step's ready() does) |
+| db_str type 6 | 1144925 | Withering description |
