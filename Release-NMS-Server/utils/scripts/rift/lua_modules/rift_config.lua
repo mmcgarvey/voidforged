@@ -250,7 +250,7 @@ return {
             withering  = {                -- players within radius: heals on them land weaker (SPA 120)
                 every_pulses = 1, radius = 30, ticks = 2,
                 spell = 44925,            -- Withering: -30% healing received (custom copy of Hand of Decay 11303, which is
-                                          -- -25%; Sunday step 69_withering adds it and switches live from 11303)
+                                          -- -25%; Sunday step 70_withering adds it and switches live from 11303)
             },
             chronodrag = {                -- each hit adds a stack of attack slow on that player (one per min_gap_s)
                 ladder = { 7190, 7191, 7192, 2948, 3840 },  -- Tide of Sloth I-III, Vas Ren Slow, Paralyzing Neurotoxin:

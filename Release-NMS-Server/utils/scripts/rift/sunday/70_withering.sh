@@ -2,8 +2,8 @@
 # 12-22) uses stock Hand of Decay 11303, -25% healing received. This adds spell 44925 "Withering" (a copy of 11303:
 # -30%, hate slot cleared, no resist roll, own messages and description), publishes the client spell file with it,
 # and points rift_config's withering.spell at it in both live copies. Runs after the reboot, before the zones boot,
-# so every rift loads the new value. Install as ~/voidforged/sunday/queue/69_withering.sh with
-# queue/69_withering.d/ (change.sql, revert.sql, dbstr.txt, build_client.py). Client files are built at apply time
+# so every rift loads the new value. Install as ~/voidforged/sunday/queue/70_withering.sh with
+# queue/70_withering.d/ (change.sql, revert.sql, dbstr.txt, build_client.py). Client files are built at apply time
 # from whatever is live then.
 # Hold the Line effect: none (HtL never rolls the tier 501+ pool).
 RUN_AFTER_FAILURE=1

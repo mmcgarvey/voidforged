@@ -25,7 +25,7 @@ A champion rolls from 12 affixes: 8 new + Molten, Storm, Vortex, Juggernaut. It 
 | Chronodrag | Each hit on a player adds an attack slow stack: 10/15/20/25/30% at 1-5 stacks. Falls off 12 s after the last stack. | Swap tanks, kill it fast. |
 
 Number differences from the design, all stock-spell limits (no client patch needed):
-- Withering is **25%**, not 30%: the nearest stock heal-reduction spell (Hand of Decay). **12-22: custom 30% spell 44925 staged as Sunday step `sunday/69_withering`** (spell, client patch, and it switches live rift_config from 11303 to 44925; the repo rift_config already says 44925).
+- Withering is **25%**, not 30%: the nearest stock heal-reduction spell (Hand of Decay). **12-22: custom 30% spell 44925 staged as Sunday step `sunday/70_withering`** (spell, client patch, and it switches live rift_config from 11303 to 44925; the repo rift_config already says 44925).
 - Chronodrag slows only attacks. Casting-speed slow from a debuff would need a custom spell too.
 - Rewind looks back 2 pulses (~8 s). The design said 10 s; pulses are 4 s apart.
 

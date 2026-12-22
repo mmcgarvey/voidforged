@@ -353,5 +353,5 @@ Checked free on live 2026-12-21 (read-only SELECTs). User 12-21: C++ engine, rin
 
 | Table | Ids | Use |
 | --- | --- | --- |
-| spells_new (client) | 44925 (44923-44924, 44926-44929 spare) | Withering: -30% healing received, copy of Hand of Decay 11303. Staged 12-22 Sunday step 69_withering (not yet checked free on live: the step's ready() does) |
+| spells_new (client) | 44925 (44923-44924, 44926-44929 spare) | Withering: -30% healing received, copy of Hand of Decay 11303. Staged 12-22 Sunday step 70_withering (not yet checked free on live: the step's ready() does) |
 | db_str type 6 | 1144925 | Withering description |
