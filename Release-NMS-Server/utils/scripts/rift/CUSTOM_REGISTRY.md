@@ -38,6 +38,7 @@ Every zone and creature we make gets a row here, the day it is made. Check this 
 | 925 | vfslavepens | VF Slave Pens | BYO (WoW map 547) | **never** | built + deployed 2026-12-14; 194 of 239 real WoW spawns, 24 npc types (script markers, Midsummer NPCs, friendly captives skipped); dressed bodies swapped to EQ races |
 | 926 | vfazjolnerub | VF Azjol-Nerub | BYO (WoW map 601) | **never** | built 2026-12-15, deployed 2026-12-15 with exact WoW placement (--modf): 81 of 100 spawns |
 | 927 | vfdraktharon | VF Drak'Tharon Keep | BYO (WoW map 600) | **never** | rebuilt 2026-12-15 from DrakTharon_72_Wing.wmo (the dungeon model) with exact placement: 112 spawns, deployed 2026-12-15 |
+| 940 | vfhollow | The Hollow Library | zone kit (procedural, hollow_library/build_zone.py) | Hailstone (draft Sunday step 74) | non-combat lore puzzle instance, GM-only test; staged 2026-12-22 |
 | 996 | arttest | The Shattered Orrery | zone kit | Hailstone | GM-only test |
 
 ### Instance versions of stock zones (event copies; no new client files)
@@ -355,3 +356,15 @@ Checked free on live 2026-12-21 (read-only SELECTs). User 12-21: C++ engine, rin
 | --- | --- | --- |
 | spells_new (client) | 44925 (44923-44924, 44926-44929 spare) | Withering: -30% healing received, copy of Hand of Decay 11303. Staged 12-22 Sunday step 70_withering (not yet checked free on live: the step's ready() does) |
 | db_str type 6 | 1144925 | Withering description |
+
+## Reserved id blocks: The Hollow Library (non-combat puzzle event, utils/scripts/rift/hollow_library, 2026-12-22)
+
+Staged GM-only, not installed. Checked free in the repo 12-22; the install SQL guard re-checks live (stops on any clash).
+
+| Table | Ids | Use |
+| --- | --- | --- |
+| zone | 940 vfhollow (version 0) | new zone, copied from the arena v0 row; min_status 100 while GM-only |
+| npc_types | 1211000-1211020 | 1211000 reserved base (no Curator: Herald of Leisure 1210303 hosts), +1 Hollow_Librarian, +2 Hollow_Catalogue, +3..+8 Hollow_Shelf, +9..+20 Reading_Desk (race 127 nameplates) |
+| items | 984000-984011 | Loose Page I-XII (No Trade, temporary) |
+| titles (title_set) | 301000-301004 | the Page-Turner, the Well-Read, Archivist, Keeper of Lost Pages, the Hollow Librarian |
+| data buckets | hl_* | runs, visit tickets, weekly paid flags, perfect counts, title flags, set override |

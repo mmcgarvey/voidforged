@@ -35,6 +35,7 @@ another game's art: their files stay on the user's PC and never go in the patche
 | 925 | vfslavepens | VF Slave Pens | vfslavepens.eqg, vfslavepens.zon, vfslavepens_chr.txt | **yes** |
 | 926 | vfazjolnerub | VF Azjol-Nerub | vfazjolnerub.eqg, vfazjolnerub.zon, vfazjolnerub_chr.txt | **yes** |
 | 927 | vfdraktharon | VF Drak'Tharon Keep | vfdraktharon.eqg, vfdraktharon.zon, vfdraktharon_chr.txt | **yes** |
+| 940 | vfhollow | The Hollow Library | vfhollow.eqg, vfhollow.zon | no |
 | 996 | arttest | The Shattered Orrery | arttest.eqg, arttest.zon, arttest_chr.txt | no |
 
-Free numbers: 902, 905 and 928-995.
+Free numbers: 902, 905, 928-939 and 941-995.

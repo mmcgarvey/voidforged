@@ -1,0 +1,29 @@
+--- a/quests/bazaar/Herald_of_Leisure.lua	2026-12-22 13:23:53.035250300 -0600
++++ b/quests/bazaar/Herald_of_Leisure.lua	2026-12-22 13:24:02.066534300 -0600
+@@ -2,6 +2,9 @@
+ -- spawn (user 2026-12-19: world-buff sales dropped). Its location is the Timestream Angling return point.
+ -- Flavor lines are the user's own (2026-12-20), verbatim. Says only; the angling hub adds its own system messages.
+ local hub=require("angling_hub")
++-- Hollow Library (rift/hollow_library, 2026-12-22): lines starting "library"; loaded with pcall like the Void Herald's hubs
++local lib_ok,libhub=pcall(require,"library_hub")
++if not lib_ok then libhub=nil end
+ local C=require("angling_config")
+ local AMBIENT_SEC=900 -- zone shout every 15 minutes, never in GM test mode
+ 
+@@ -21,6 +24,7 @@
+ 
+ function event_say(e)
+   local msg=e.message:lower()
++  if libhub and libhub.on_say(e.self,e.other,e.message) then return end
+   if msg:find("hail") then
+     if eq.get_data("vf_angling_back_"..e.other:CharacterID())~="" then
+       e.self:Say("Back already? You look slightly less tense—and faintly covered in glitter. I consider that a successful quest.")
+@@ -37,6 +41,8 @@
+   end
+   if msg=="non-combat events" then
+     e.self:Say("Timestream Angling: a quiet voyage across the Ocean of Tears, fishing waters from other ages. No level needed, rod and bait provided, paid in Chronal Marks. When boarding is called, say ["..link("angling").."] to sign up. Ask about ["..link("lures").."] for tackle, or your ["..link("fish log").."].")
++    local lib=libhub and libhub.menu_line(e.other)
++    if lib then e.self:Say(lib) end
+     return
+   end
+   hub.say(e)
