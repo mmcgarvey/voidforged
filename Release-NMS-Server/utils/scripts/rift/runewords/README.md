@@ -1,6 +1,6 @@
 # Rune Words (The Severed Thread loot layer)
 
-Design: user's "Rune Word augs design doc" (Desktop/Voidforged Work/Rune Words, 2026-12-12).
+Design: user's "Rune Word augs design doc" (2026-12-12).
 User decisions 2026-12-21: native C++ engine (no Perl), rings only (2 words max, left ring wins
 duplicates), works everywhere incl. rifts and Hold the Line (Riftbound counts HTL kills), players may
 move bound runes between their own rings. Drop rates / quest-vs-boss split: on hold.
