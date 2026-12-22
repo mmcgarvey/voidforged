@@ -1,0 +1,29 @@
+2c2
+< -- Herald of Events (npc_types 1210100), The Void: event hub for Siege of Sebilis, Exodus and Duel of Echoes
+---
+> -- Herald of Events (npc_types 1210100), The Void: event hub for Siege of Sebilis, Exodus, Duel of Echoes, Paradox Hunt and Salvage Run
+15a16,21
+> -- Paradox Hunt + Salvage Run (rift/paradox_hunt, rift/salvage_run, 2026-12-22): lines starting "hunt" / "salvage";
+> -- loaded with pcall like Exodus, each on its own (each needs lua_modules/vf_contract.lua). Paradox also takes part hand-ins.
+> local ph_ok, phhub = pcall(require, "paradoxhunt")
+> if not ph_ok then phhub = nil end
+> local sr_ok, srhub = pcall(require, "salvage")
+> if not sr_ok then srhub = nil end
+126a133,135
+>     -- before Seb: its words ("return", "begin") match anywhere in a line, and "hunt return" / "salvage return" are ours
+>     if phhub and phhub.host(e) then return end
+>     if srhub and srhub.host(e) then return end
+147a157
+>         if phhub then phhub.claim(client) end   -- hunt rewards owed to a member who was away when the hunt ended
+154a165,168
+>         local ph = phhub and phhub.menu_link(client)
+>         if ph then links[#links + 1] = ph end
+>         local sr = srhub and srhub.menu_link(client)
+>         if sr then links[#links + 1] = sr end
+201a216,221
+> end
+> 
+> -- Paradox Hunt part deposits (2026-12-22); anything no event takes goes back to the player
+> function event_trade(e)
+>     if phhub and phhub.trade(e) then return end
+>     require("items").return_items(e.self, e.other, e.trade)

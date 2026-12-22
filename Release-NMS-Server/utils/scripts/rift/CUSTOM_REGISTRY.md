@@ -51,6 +51,8 @@ Every zone and creature we make gets a row here, the day it is made. Check this 
 | sebilis | 61 | Seb siege | | |
 | karnor | 62 | Exodus (rift/exodus) | npc + spawngroups 1210200-1210299 (1210200 unused: hub is the Herald of Events 1210100), faction 12102, titles 300206-300299 | added 2026-12-16, not installed yet |
 | oot | 77 | Timestream Angling (rift/angling) | npc 1210300-1210303, items 982000-982018, spells 44905-44911, titles 300500-300509 | staged 2026-12-19 |
+| dreadlands, swampofnohope, burningwood, eastwastes, firiona, overthere | 64 | Paradox Hunt (rift/paradox_hunt), private hunt copies of v0 (no spawns) | npc 1210800-1210811 (to 1210819 reserved), items 985000-985055, spells 44980-44989, titles 300700-300708; hosted by Herald_of_Events 1210100 | staged GM-only 2026-12-22 |
+| qeynos, freportw | 65 | Salvage Run (rift/salvage_run), private city copies of v0 (no spawns) | npc 1210900-1210909 (to 1210919 reserved), items 985100-985102, spells 44990-44991, titles 300710-300713; hosted by Herald_of_Events 1210100 | staged GM-only 2026-12-22 |
 
 ## 2. Creatures (mob race -> creature)
 
@@ -368,3 +370,22 @@ Staged GM-only, not installed. Checked free in the repo 12-22; the install SQL g
 | items | 984000-984011 | Loose Page I-XII (No Trade, temporary) |
 | titles (title_set) | 301000-301004 | the Page-Turner, the Well-Read, Archivist, Keeper of Lost Pages, the Hollow Librarian |
 | data buckets | hl_* | runs, visit tickets, weekly paid flags, perfect counts, title flags, set override |
+
+## Reserved id blocks: Paradox Hunt + Salvage Run (group contracts, utils/scripts/rift/paradox_hunt + salvage_run + contracts, 2026-12-22)
+
+Staged GM-only, not installed. Checked free in the repo 12-22 (moved off 300600 = Heist title and 984000 = Hollow pages); each install SQL's guard re-checks live and stops on any clash. Shared module: contracts/quests/lua_modules/vf_contract.lua (buckets vf_contract_*, vf_title_*).
+
+| Table | Ids | Use |
+| --- | --- | --- |
+| zone | dreadlands, swampofnohope, burningwood, eastwastes, firiona, overthere version 64 | Paradox Hunt private copies of v0 (no spawns) |
+| npc_types | 1210800-1210811 (to 1210819 spare) | Hunt_Warden (hidden controller), Chronal_Trace, 6 Paradox_Beast (races 49, 37, 276, 107, 133, 89), 3 Beast_Part, Paradox_Scavenger |
+| items | 985000-985055 | 24 beast parts (6 x hide/horn/tail/wing), Paradox Gem 985024, Chronal Snare 985025, 6 x (4 hunter armor + Visage) 985026-985055 |
+| spells_new (client) | 44980-44989 | 6 Visage illusions, Coil Venom, Chronal Restraint, Ash Cloud, Chronal Snare (no-op click) |
+| titles (title_set) | 300700-300708 | Paradox Hunter, Breaker, Keeper of the Field Guide, 6 x Scourge of <beast> |
+| data buckets | ph_* (character), vf_contract_hunt_pay_* | research, deposited parts, made pieces; pending pay |
+| zone | qeynos, freportw version 65 | Salvage Run private copies of v0 (no spawns) |
+| npc_types | 1210900-1210909 (to 1210919 spare) | Salvage_Warden (hidden controller), Scrap_Pile, Salvage_Cache, Relic_Cache, Unmade_Guard, Unmade_Citizen, Unmade_Captain, Unmaker, Archivist_of_Endings, Extraction_Portal |
+| items | 985100-985102 | Chronal Tether, Timeworn Backpack, Visage of the Unmade Guard |
+| spells_new (client) | 44990-44991 | Heavy Pockets (-15% run speed), Unmade Guard illusion |
+| titles (title_set) | 300710-300713 | Salvager, Last One Out, Archivist's End, All In |
+| data buckets | sr_* (character), vf_contract_run_*, vf_contract_active_* | stake, ledger, daily flag; run state |
