@@ -1,0 +1,6 @@
+# Hailstone flora for rzsilan (Ryzom Core jungle ground plants, CC-BY-SA 3.0)
+donor rzsilan.eqg
+max_slope 40
+scale 0.9 1.3
+lawn_height 1.5 3
+ground rzsilan_c* 2.5 +green lawn rzsilan/blueflower:4 rzsilan/bluestems:3 rzsilan/pinkbloom:2 rzsilan/starplant:2 rzsilan/fern:2 rzsilan/whiteflower:3 rzsilan/yellowflower:3 rzsilan/leafplant:2

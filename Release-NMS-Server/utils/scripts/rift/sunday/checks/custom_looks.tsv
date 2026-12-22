@@ -9,3 +9,185 @@
 1230998	10402	Herald_of_the_Triune	Silan Herald (Fyros Ranger, female)
 1210100	10412	Herald_of_Events	Void event hub (Seb first), thevoida (Ryzom Karavan Envoy, armoured woman)
 1210104	10100	Captain_Cuddles	Seb damage sample, sebilis v61 (Toybox Teddy Bear, ogre-sized)
+1210300	10320	Captain_Ysolde_Brinewright	Timestream Angling captain, oot v77 + Bazaar during boarding (Angler Captain)
+1210302	10319	Timestream_Leviathan	Timestream Angling Leviathan, oot v77, size 70
+1210303	10321	Herald_of_Leisure	Bazaar no-level event hub, replaced Apocrypha 12-27 (vampire, toy_m2 Leisure Herald)
+1230900	10401	Echo_of_the_High_Syndic	Silan quest (Shifting Canopy)
+1230902	10400	Arken	Silan quest
+1230903	10400	a_Goo_Head_looter	Silan quest
+1230904	10402	a_Goo_Head_blightcaller	Silan quest
+1230908	10246	a_Kipee	Silan quest
+1230909	10207	Kirosta_Brood-Scout	Silan quest
+1230910	10230	Breach_Warden	Silan quest boss (vampignon)
+1230911	10250	a_Fabric_Shard	Silan quest
+1240910	10402	Sentry_Lydra	Burning Desert quest
+1240911	10400	Captain_Darran	Burning Desert quest
+1240912	10401	Vekos	Burning Desert quest
+1240913	10401	Expedition_Soulbinder	Burning Desert quest
+1240914	10401	Watch_Operator	Burning Desert quest
+1240915	10411	Kami_Root_Tender	Burning Desert quest
+1240916	10412	Karavan_Signaler	Burning Desert quest
+1240917	10400	Burning_Spear_Rope_Crew	Burning Desert quest
+1240918	10401	Talen	Burning Desert quest
+1240919	10405	Matis_Courier	Burning Desert quest
+1240920	10308	Camp_Milestone	Burning Desert quest
+1240921	10308	Bend_Marker	Burning Desert quest
+1240922	10308	Goo_Crust	Burning Desert quest
+1240923	10309	Ridge_Brazier	Burning Desert quest
+1240924	10311	Abandoned_Harness	Burning Desert quest
+1240925	10308	Stripped_Root	Burning Desert quest
+1240926	10308	Far_Post	Burning Desert quest
+1240930	10007	Frahar_Mirror-Keeper	Burning Desert quest
+1240931	10246	a_root_kipee	Burning Desert quest
+1240932	10207	Kirosta_the_Road-Eater	Burning Desert quest
+1240933	10246	a_burrow_kipee	Burning Desert quest
+1240934	10207	a_burrow_kipesta	Burning Desert quest
+1240935	10041	a_laden_mektoub	Burning Desert quest
+1250000	10077	Capryni_Elder	Verdant Heights named
+1250001	10094	Arma_Elder	Verdant Heights named
+1250002	10212	Kincher_Elder	Verdant Heights named
+1250003	10213	Kipucka_Elder	Verdant Heights named
+1250004	10076	a_Capryni	Verdant Heights fauna
+1250005	10254	an_Izam	Verdant Heights fauna
+1250006	10232	a_Najab	Verdant Heights fauna
+1250007	10203	a_Shalah	Verdant Heights fauna
+1250008	10254	an_Izam	Verdant Heights fauna
+1250009	10093	an_Arma	Verdant Heights fauna
+1250010	10222	a_Gingo	Verdant Heights fauna
+1250011	10076	a_Capryni	Verdant Heights fauna
+1250012	10001	a_Kipucka	Verdant Heights fauna
+1250013	10246	a_Kipee	Verdant Heights fauna
+1250014	10232	a_Najab	Verdant Heights fauna
+1250015	10222	a_Gingo	Verdant Heights fauna
+1250016	10211	a_Kincher	Verdant Heights fauna
+1250017	10246	a_Kipee	Verdant Heights fauna
+1250018	10001	a_Kipucka	Verdant Heights fauna
+1250019	10211	a_Kincher	Verdant Heights fauna
+1250020	10093	an_Arma	Verdant Heights fauna
+1250021	10203	a_Shalah	Verdant Heights fauna
+1250999	10400	Echo_of_the_Past	Verdant Heights Echo (Fyros Ranger)
+1250910	10405	Matis_Courier	Verdant Heights quest
+1250911	10408	Cartographer_Rella	Verdant Heights quest
+1250912	10401	Canopy_Soulbinder	Verdant Heights quest
+1250913	10409	Scout_Varro	Verdant Heights quest
+1250914	10411	Kami_Ring_Reader	Verdant Heights quest
+1250915	10412	Karavan_Surveyor	Verdant Heights quest
+1250916	10407	Bell_Keeper_Ciro	Verdant Heights quest
+1250917	10405	Healer_Sira	Verdant Heights quest
+1250918	10406	Zorai_Guide	Verdant Heights quest
+1250920	10308	Arch_Post	Verdant Heights quest
+1250921	10308	Bridge_Post	Verdant Heights quest
+1250922	10308	Split_Trunk_Ring	Verdant Heights quest
+1250923	10312	Survey_Plate	Verdant Heights quest
+1250924	10310	Canvas_Frame	Verdant Heights quest
+1250925	10309	Cold_Hearth	Verdant Heights quest
+1250926	10308	Hooked_Track	Verdant Heights quest
+1250927	10309	Hooded_Lantern	Verdant Heights quest
+1250930	10247	Kipee_Trail-Cutter	Verdant Heights quest
+1250931	10216	The_Inkseeker	Verdant Heights quest
+1250932	10246	a_column_kipee	Verdant Heights quest
+1250933	10207	a_column_kipesta	Verdant Heights quest
+1260999	10400	Echo_of_the_Past	Witherings Echo (Fyros Ranger)
+1260910	10406	Zorai_Guide	Witherings quest
+1260911	10411	Listener_Nao	Witherings quest
+1260912	10401	House_Soulbinder	Witherings quest
+1260913	10402	Watcher_Tali	Witherings quest
+1260914	10411	Kami_Tender	Witherings quest
+1260915	10412	Karavan_Operator	Witherings quest
+1260916	10400	Ichor_Guide	Witherings quest
+1260920	10308	Reed_Ford_Root	Witherings quest
+1260921	10308	Black_Grove_Root	Witherings quest
+1260922	10308	Sap_Bead	Witherings quest
+1260923	10311	Relay_Spool	Witherings quest
+1260924	10314	Hollow_Drum	Witherings quest
+1260925	10310	Drum_Rim	Witherings quest
+1260926	10308	Silent_Root	Witherings quest
+1260930	10212	Kitin_Caller	Witherings quest
+1260931	10218	The_Last_Drummer	Witherings quest
+1260932	10215	a_brood_guard	Witherings quest
+1260933	10207	a_brood_wing	Witherings quest
+1260000	10052	Ragus_Elder	Witherings fauna
+1260001	10216	Kidinak_Elder	Witherings fauna
+1260002	10214	Kiban_Elder	Witherings fauna
+1260003	10233	Najab_Elder	Witherings fauna
+1260004	10204	Shalah_Elder	Witherings fauna
+1260005	10223	Gingo_Elder	Witherings fauna
+1260006	10215	a_Kidinak	Witherings fauna
+1260007	10003	a_Kiban	Witherings fauna
+1260008	10033	a_Goo-touched_Gingo	Witherings fauna
+1260009	10024	a_Goo-touched_Shalah	Witherings fauna
+1260010	10010	a_Goo-touched_Cray	Witherings fauna
+1260011	10038	a_Goo-touched_Najab	Witherings fauna
+1260012	10038	a_Goo-touched_Najab	Witherings fauna
+1260013	10010	a_Goo-touched_Cray	Witherings fauna
+1260014	10257	a_Goo-touched_Bodoc	Witherings fauna
+1260015	10257	a_Goo-touched_Bodoc	Witherings fauna
+1260016	10033	a_Goo-touched_Gingo	Witherings fauna
+1260017	10003	a_Kiban	Witherings fauna
+1260018	10211	a_Kincher	Witherings fauna
+1260019	10009	a_Goo-touched_Ragus	Witherings fauna
+1260020	10215	a_Kidinak	Witherings fauna
+1260021	10211	a_Kincher	Witherings fauna
+1260022	10024	a_Goo-touched_Shalah	Witherings fauna
+1260023	10009	a_Goo-touched_Ragus	Witherings fauna
+1270000	10216	Kidinak_Elder	Abyss fauna
+1270001	10207	Kirosta_Elder	Abyss fauna
+1270002	10247	Kipee_Elder	Abyss fauna
+1270003	10218	Kiban_Brood_Elder	Abyss fauna
+1270004	10213	Kipucka_Elder	Abyss fauna
+1270005	10246	a_Kipee	Abyss fauna
+1270006	10211	a_Kincher	Abyss fauna
+1270007	10206	a_Kirosta	Abyss fauna
+1270008	10003	a_Kiban	Abyss fauna
+1270009	10001	a_Kipucka	Abyss fauna
+1270010	10211	a_Kincher	Abyss fauna
+1270011	10001	a_Kipucka	Abyss fauna
+1270012	10206	a_Kirosta	Abyss fauna
+1270013	10215	a_Kidinak	Abyss fauna
+1270014	10003	a_Kiban	Abyss fauna
+1270015	10030	a_Goo-choked_Kiban	Abyss fauna
+1270016	10025	a_Goo-choked_Kirosta	Abyss fauna
+1270017	10215	a_Kidinak	Abyss fauna
+1270018	10031	a_Goo-choked_Kidinak	Abyss fauna
+1270019	10025	a_Goo-choked_Kirosta	Abyss fauna
+1270020	10246	a_Kipee	Abyss fauna
+1270021	10030	a_Goo-choked_Kiban	Abyss fauna
+1270022	10031	a_Goo-choked_Kidinak	Abyss fauna
+1270999	10400	Echo_of_the_Past	Abyss Echo (Fyros Ranger)
+1210500	10411	Runescribe	Rune Words binder, thevoida beside the Soulbinder (Ryzom Kami Envoy, Zorai woman)
+1270910	10402	Keeper_Seli	Abyss quest
+1270911	10406	Ascent_Guide	Abyss quest
+1270912	10401	Watch_Soulbinder	Abyss quest
+1270913	10400	Ren	Abyss quest
+1270914	10411	Kami_Envoy	Abyss quest
+1270915	10412	Karavan_Envoy	Abyss quest
+1270916	10400	Spearholder_Ren	Abyss quest
+1270917	10401	Patrol_Survivor	Abyss quest
+1270918	10411	Kami_Envoy	Abyss quest
+1270919	10412	Karavan_Envoy	Abyss quest
+1270920	10308	Muffled_Bell	Abyss quest
+1270921	10314	Floor_Crack	Abyss quest
+1270922	10308	Evacuation_Exit	Abyss quest
+1270923	10310	Watch_Relay_Lever	Abyss quest
+1270924	10308	Milestone_Underside	Abyss quest
+1270925	10308	Wet_Resin_Trail	Abyss quest
+1270926	10310	Blocked_Latch	Abyss quest
+1270927	10308	Rope_Scar	Abyss quest
+1270928	10311	Relay_Lens	Abyss quest
+1270929	10310	Resin_House	Abyss quest
+1270930	10308	Live_Root	Abyss quest
+1270931	10309	Sheltered_Bend	Abyss quest
+1270932	10309	Shelf_Bend	Abyss quest
+1270933	10308	Sealed_Gate	Abyss quest
+1270934	10312	Dispatch_Recording	Abyss quest
+1270935	10308	Root_Brace	Abyss quest
+1270936	10311	Return_Lens	Abyss quest
+1270937	10309	Empty_Signal_Point	Abyss quest
+1270940	10314	Visible_Chain	Abyss quest
+1270941	10308	Passage_Anchor	Abyss quest
+1270942	10004	The_Mason_Below	Abyss quest
+1270943	10246	a_Kipee_resin_carrier	Abyss quest
+1270944	10400	a_Goo_mimic	Abyss quest
+1270945	10032	Zebuxoruks_Hand	Abyss quest
+1270946	10206	a_Kirosta_gate_guard	Abyss quest
+1270947	10206	a_Kipesta_sentry	Abyss quest

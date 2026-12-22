@@ -1,0 +1,15 @@
+plugins_group_utility.pl	plugins/group_utility.pl
+quests_feerrott__druid_epic_trap.pl	quests/feerrott/#druid_epic_trap.pl
+quests_lakeofillomen_Astral_Projection.pl	quests/lakeofillomen/Astral_Projection.pl
+quests_lakerathe_Princess_Lenya_Thex.pl	quests/lakerathe/Princess_Lenya_Thex.pl
+quests_mistmoore_Black_Dire.pl	quests/mistmoore/Black_Dire.pl
+quests_poknowledge_Yeril_Imsin.pl	quests/poknowledge/Yeril_Imsin.pl
+quests_tox_38139.pl	quests/tox/38139.pl
+quests_wakening_Berzerker_Dolvad.pl	quests/wakening/Berzerker_Dolvad.pl
+quests_wakening_Berzerker_Voldak.pl	quests/wakening/Berzerker_Voldak.pl
+quests_wakening_Corporal_Hlash.pl	quests/wakening/Corporal_Hlash.pl
+quests_wakening_Disciple_Atharm.pl	quests/wakening/Disciple_Atharm.pl
+lua_modules_rift_core.lua	lua_modules/rift_core.lua
+plugins_raid_portal.pl	plugins/raid_portal.pl
+lua_modules_rift_core.lua	quests/lua_modules/rift_core.lua
+plugins_group_utility.pl	quests/plugins/group_utility.pl

@@ -1,0 +1,6 @@
+Voidforged: The Severed Thread zones (Silan, Burning Desert, Verdant Heights, The Witherings, Abyss of Ichor)
+Files: rzsilan, rzdesert, rzverdant, rzwither, rzabyss (.eqg and .zon)
+
+Terrain, buildings and textures are converted from Ryzom Core (https://github.com/ryzom/ryzomcore_graphics),
+licensed CC-BY-SA 3.0 and Free Art License 1.3. These converted zones are released under the same licence.
+Ryzom is a trademark of its owners; Voidforged is a free, non-commercial fan server and is not affiliated with them.

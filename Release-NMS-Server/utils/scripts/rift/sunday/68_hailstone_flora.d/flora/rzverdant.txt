@@ -1,0 +1,6 @@
+# Hailstone flora for rzverdant (Ryzom Core jungle ground plants, CC-BY-SA 3.0)
+donor rzverdant.eqg
+max_slope 40
+scale 0.9 1.3
+lawn_height 1.5 3
+ground rzverdant_c* 2.5 +green lawn rzverdant/blueflower:4 rzverdant/bluestems:3 rzverdant/pinkbloom:2 rzverdant/starplant:2 rzverdant/fern:2 rzverdant/whiteflower:3 rzverdant/yellowflower:3 rzverdant/leafplant:2

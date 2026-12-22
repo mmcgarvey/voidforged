@@ -1,0 +1,5 @@
+1144913^6^Adds a poison proc to your melee attacks that deals 500 to 1,000 poison damage. Lasts 2 hours, and stays up while the vial sits in your clicky vault.^0
+1144915^6^Adds a poison proc to your melee attacks that deals 750 to 1,500 poison damage. Lasts 2 hours, and stays up while the vial sits in your clicky vault.^0
+1144917^6^Adds a poison proc to your melee attacks that deals 1,000 to 2,000 poison damage. Lasts 2 hours, and stays up while the vial sits in your clicky vault.^0
+1144919^6^Adds a poison proc to your melee attacks that deals 1,250 to 2,500 poison damage. Lasts 2 hours, and stays up while the vial sits in your clicky vault.^0
+1144921^6^Adds a poison proc to your melee attacks that deals 1,500 to 3,000 poison damage. Lasts 2 hours, and stays up while the vial sits in your clicky vault.^0
