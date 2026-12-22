@@ -35,6 +35,8 @@ namespace VoidPatcher
 		readonly string hailstoneDir;
 		// The Hailstone texture pack the H files go into; null when there is none to patch
 		string packDir;
+		// The Hailstone install folder the L files go into (flora rules); null when there is none to patch
+		string hailRoot;
 		readonly HttpClient http;
 
 		public event Action<string> Log;
@@ -80,6 +82,8 @@ namespace VoidPatcher
 			}
 
 			packDir = Manifest.HailstoneFiles.Count > 0 ? FindHailstonePack() : null;
+			hailRoot = Manifest.HailstoneRootFiles.Count > 0 && File.Exists(Path.Combine(hailstoneDir, "hailstone.exe"))
+				? hailstoneDir : null;
 
 			foreach (var rel in Manifest.Deletes) {
 				var full = FullPath(rel);
@@ -197,7 +201,14 @@ namespace VoidPatcher
 		async Task<List<ManifestEntry>> Scan(HashCache cache, CancellationToken ct)
 		{
 			var needed = new List<ManifestEntry>();
-			var all = packDir == null ? Manifest.Files : Manifest.Files.Concat(Manifest.HailstoneFiles).ToList();
+			var all = Manifest.Files.ToList();
+			if (packDir != null) {
+				all.AddRange(Manifest.HailstoneFiles);
+			}
+
+			if (hailRoot != null) {
+				all.AddRange(Manifest.HailstoneRootFiles);
+			}
 			int i = 0;
 			foreach (var e in all) {
 				ct.ThrowIfCancellationRequested();
@@ -522,6 +533,8 @@ namespace VoidPatcher
 
 		string FullPath(ManifestEntry e) => e.Hailstone
 			? Path.Combine(packDir, e.Path.Replace('/', Path.DirectorySeparatorChar))
+			: e.HailstoneRoot
+			? Path.Combine(hailRoot, e.Path.Replace('/', Path.DirectorySeparatorChar))
 			: FullPath(e.Path);
 
 		// ---- Hailstone's race list (m2/eq_race_model_overrides.txt) is shared: races 20000 and up are the player's
@@ -596,7 +609,8 @@ namespace VoidPatcher
 		}
 
 		// Hailstone files are cached apart, so a pack path can never collide with a game-folder path
-		static string CacheKey(ManifestEntry e) => e.Hailstone ? "hailstone:" + e.Path : e.Path;
+		static string CacheKey(ManifestEntry e) => e.Hailstone ? "hailstone:" + e.Path
+			: e.HailstoneRoot ? "hailroot:" + e.Path : e.Path;
 
 		// The pack Hailstone draws from: display.texture_folder in hailstone.ini (a pack name under textures/, an
 		// absolute folder, or "off"); empty or missing means textures/default. Null when there is nothing to patch.

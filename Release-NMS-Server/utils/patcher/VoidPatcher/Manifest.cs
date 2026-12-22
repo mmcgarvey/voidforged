@@ -13,6 +13,9 @@ namespace VoidPatcher
 	//   D <tab> path                        deleted when present
 	//   H <tab> md5 <tab> size <tab> path   kept matching too, inside the player's active Hailstone texture pack
 	//                                       (path relative to the pack folder); skipped when no Hailstone folder is set
+	//   L <tab> md5 <tab> size <tab> path   kept matching too, inside the Hailstone install folder itself (the folder
+	//                                       with hailstone.exe); only under the folders in HailstoneRootFolders, other
+	//                                       paths are skipped; skipped when no Hailstone folder is set (1.5.0)
 	//   S <tab> glob                        game-folder files matching it that are not listed get moved aside
 	// Files are served by content at objects/<first two md5 chars>/<md5>, so a CDN never hands out a stale copy
 	class ManifestEntry
@@ -20,6 +23,8 @@ namespace VoidPatcher
 		public bool OnlyIfMissing;
 		// Lives in the Hailstone texture pack, not the game folder
 		public bool Hailstone;
+		// Lives in the Hailstone install folder (e.g. flora/<zone>.txt), not the pack or the game folder
+		public bool HailstoneRoot;
 		public string Md5;
 		public long Size;
 		public string Path;
@@ -32,6 +37,10 @@ namespace VoidPatcher
 		public ManifestEntry Patcher;
 		public List<ManifestEntry> Files = new List<ManifestEntry>();
 		public List<ManifestEntry> HailstoneFiles = new List<ManifestEntry>();
+		public List<ManifestEntry> HailstoneRootFiles = new List<ManifestEntry>();
+
+		// The only Hailstone install folders an L line may write into: flora/<zone>.txt are Hailstone's zone plant rules
+		public static readonly string[] HailstoneRootFolders = { "flora/" };
 		public List<string> Deletes = new List<string>();
 		public List<string> Strays = new List<string>();
 
@@ -78,6 +87,22 @@ namespace VoidPatcher
 							Size = long.Parse(p[2]),
 							Path = CheckPath(p[3], lineNo),
 						});
+						break;
+					case "L":
+						Require(p, 4, lineNo);
+						var rootPath = CheckPath(p[3], lineNo);
+						// Anything outside the allowed folders is skipped (not an error), so a later manifest can add
+						// folders without breaking this patcher
+						if (Array.Exists(HailstoneRootFolders, f => rootPath.StartsWith(f, StringComparison.OrdinalIgnoreCase)) &&
+							rootPath.IndexOf('/') == rootPath.LastIndexOf('/')) {
+							m.HailstoneRootFiles.Add(new ManifestEntry {
+								HailstoneRoot = true,
+								Md5 = CheckMd5(p[1], lineNo),
+								Size = long.Parse(p[2]),
+								Path = rootPath,
+							});
+						}
+
 						break;
 					case "D":
 						Require(p, 2, lineNo);

@@ -10,7 +10,7 @@ namespace VoidPatcher
 {
 	static class Program
 	{
-		public const string Version = "1.4.1";
+		public const string Version = "1.5.0";
 
 		// Where manifest.txt and objects/ live: patch_url.txt, built into the exe. VoidPatcher.ini next to
 		// the exe can override it (url=...)
@@ -61,7 +61,8 @@ namespace VoidPatcher
 
 			// --nogui: patch without a window and exit 0 on success; for testing and scripted installs
 			if (args.Contains("--nogui")) {
-				var p = new Patcher(gameDir, url);
+				settings.TryGetValue("hailstone", out var nhDir);
+				var p = new Patcher(gameDir, url, nhDir ?? "");
 				p.Log += WriteLog;
 				try {
 					var result = p.Run(args.Contains("--verify"), CancellationToken.None).GetAwaiter().GetResult();
