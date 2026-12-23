@@ -1,0 +1,12 @@
+# live path (under runtime)	staged full copy	live md5 before	md5 after	hook-only patch (used when live moved on)
+lua_modules/vf_weekly_events.lua	stage/lua_modules/vf_weekly_events.lua	-	ca4cb82f4fdbe1002c6abe159b9ab18f	-
+quests/lua_modules/vf_weekly_events.lua	stage/lua_modules/vf_weekly_events.lua	-	ca4cb82f4fdbe1002c6abe159b9ab18f	-
+lua_modules/laststand_core.lua	stage/lua_modules/laststand_core.lua	df9af1983e77b14c69e7c400b8e7c783	68172327a0f07f61cc387718bd610e80	patches/laststand_core.patch
+lua_modules/laststand_config.lua	stage/lua_modules/laststand_config.lua	ff0f08aed3ed0bb0faa2a0690a68c529	d4fcf8eeb96c72ec516582d65fe46255	patches/laststand_config.patch
+quests/thevoida/1210000.lua	stage/quests/thevoida/1210000.lua	985a54dbb29e78c93572411332d24fb9	66fb3bf2554b2aa3a66775bd5e6b67f8	patches/1210000.patch
+lua_modules/seb_core.lua	stage/lua_modules/seb_core.lua	5a678c1362953d8b708cc5a6888e4e64	e08d2a0820ef7f25e57295022d22145a	patches/seb_core.patch
+lua_modules/exodus_core.lua	stage/lua_modules/exodus_core.lua	a289acba7dfb5a9651dd7d9f63e8839b	004cc336c2f7f47c71d12fac96a6aa56	patches/exodus_core.patch
+lua_modules/echo_records.lua	stage/lua_modules/echo_records.lua	80bb4effd97abf2bc93135a756538517	a7c15b48cbe5994720a7d085f53c14cb	patches/echo_records.patch
+quests/lua_modules/echo_records.lua	stage/lua_modules/echo_records.lua	80bb4effd97abf2bc93135a756538517	a7c15b48cbe5994720a7d085f53c14cb	patches/echo_records.patch
+lua_modules/angling_store.lua	stage/lua_modules/angling_store.lua	d4ad14dc428ef7770720467b25559bbe	164d8541f810cd74bbaa44f7639f4abc	patches/angling_store.patch
+quests/lua_modules/angling_store.lua	stage/lua_modules/angling_store.lua	d4ad14dc428ef7770720467b25559bbe	164d8541f810cd74bbaa44f7639f4abc	patches/angling_store.patch
