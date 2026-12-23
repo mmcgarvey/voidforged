@@ -95,6 +95,12 @@ local function begin(npc, client)
         npc:Say("The palace will not open. Try again in a moment.")
         return
     end
+    -- Instance ids get reused: clear marks a past stand on this id left behind (user 2026-12-22)
+    eq.delete_data(ls.key_state(instance_id))
+    for _, cid in ipairs(ids) do
+        eq.delete_data(ls.key_fallen(instance_id, cid))
+        eq.delete_data(ls.key_seen(instance_id, cid))
+    end
     eq.set_data(ls.key_run(instance_id), bracket .. "|" .. #party .. "|" .. start, tostring(cfg.instance_seconds))
     npc:Say(string.format("A %s stand: %d of you, starting at tier %d and climbing %d a wave. Hold the courtyard as long as you can.",
         bracket, #party, start, ls.step_for(start)))
