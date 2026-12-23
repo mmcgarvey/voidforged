@@ -250,6 +250,34 @@ local function enrage_npc(npc, steps)
     npc:ModifyNPCStat("max_hit", tostring(math.floor(npc:GetMaxDMG() * mult)))
 end
 
+local function bracket_size(b, wave)
+    return math.min(cfg.wave_base[b] + math.floor(wave / cfg.per_waves), cfg.wave_cap[b])
+end
+
+-- Raid party size (cfg.raid_scaling, 2026-12-22): 1 for a full group, more for each player past it at pct% of a
+-- full-group player's share. nil for solo and group stands, or when switched off.
+local function raid_share(pct)
+    local r = cfg.raid_scaling
+    if not (r and r.enabled) or S.bracket ~= "raid" then return nil end
+    return 1 + math.max(0, (S.players or 0) - r.base_players) / r.base_players * pct / 100
+end
+
+-- Mobs in a wave and their HP multiplier from party size. The raid size is the most mobs a raid wave can hold;
+-- what a bigger raid is worth past that goes into HP.
+local function wave_plan(wave)
+    local most = bracket_size(S.bracket, wave)
+    local share = raid_share((cfg.raid_scaling or {}).per_player_pct or 100)
+    if not share then return most, 1 end
+    local want = bracket_size("group", wave) * share
+    if want <= most then return math.floor(want + 0.5), 1 end
+    return most, math.min(want / most, cfg.raid_scaling.max_hp_mult or 4)
+end
+
+local function champion_hp_mult()
+    local share = raid_share((cfg.raid_scaling or {}).champion_pct or 100)
+    return share and math.min(share, cfg.raid_scaling.max_hp_mult or 4) or 1
+end
+
 -- Called from the wave mobs' own scripts (Last_Stand_Raider.lua, Last_Stand_Champion.lua) in event_spawn,
 -- so looks, scaling and champion affixes are set up in the mob's own script (affix timers belong to it).
 -- Registers the mob with the wave and returns its tier, or nil when no stand is running here.
@@ -271,6 +299,12 @@ function ls.setup_npc(npc, is_boss)
     local dmg = (not is_elite and is_boss and cfg.high_tier_dmg and cfg.high_tier_dmg.champion) or nil
     if is_elite then dmg = { from_tier = 1e9, to_tier = 1e9 + 1, max_mult = 1 } end  -- elites: no Guardian damage ramp
     rift.apply_tier_scaling(npc, tier, is_boss or is_elite, ramp, dmg)
+    local _, hp_mult = wave_plan(S.wave)   -- 2026-12-22: raids past the wave's mob limit get HP instead
+    if is_boss then hp_mult = champion_hp_mult() end
+    if hp_mult > 1 then
+        npc:ModifyNPCStat("max_hp", tostring(math.floor(npc:GetMaxHP() * hp_mult)))
+        npc:Heal()
+    end
     if cfg.see_invisible then
         npc:ModifyNPCStat("see_invis", "1")
         npc:ModifyNPCStat("see_invis_undead", "1")
@@ -295,11 +329,6 @@ local function spawn_one(npc_type_id, is_boss)
     ls.after_spawn(mob:CastToNPC())
 end
 
-local function wave_size(wave)
-    local b = S.bracket
-    return math.min(cfg.wave_base[b] + math.floor(wave / cfg.per_waves), cfg.wave_cap[b])
-end
-
 local function next_boss_wave(wave)
     return (math.floor(wave / cfg.boss_every) + 1) * cfg.boss_every
 end
@@ -308,7 +337,7 @@ local function begin_wave()
     S.wave = S.cleared + 1
     S.mobs, S.track, S.enrage_steps = {}, {}, 0
     S.phase, S.phase_at = "wave", now()
-    local size, tier = wave_size(S.wave), ls.tier_for(S.wave)
+    local size, tier = wave_plan(S.wave), ls.tier_for(S.wave)
     if ls.is_boss_wave(S.wave) then
         spawn_one(cfg.npc.boss, true)
         S.queue = math.floor(size * cfg.boss_adds)

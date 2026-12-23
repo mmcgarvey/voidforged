@@ -51,6 +51,19 @@ return {
     wave_base  = { solo = 6,  group = 10, raid = 24 },
     wave_cap   = { solo = 15, group = 25, raid = 50 },
     per_waves  = 3,
+
+    -- Raids (7+ players) grow with the party (2026-12-22). Before, 7 players and 40 players met the same waves.
+    -- A raid wave is worth: group wave x (1 + extra players / base_players x per_player_pct%), extra = players
+    -- past base_players. That worth arrives as mobs up to the raid size above (wave_base / wave_cap), so no wave
+    -- is ever bigger than before; anything past it becomes mob HP. Player count is locked at the start.
+    -- Solo and group stands never use this. enabled = false (or no table) = the old flat raid waves.
+    raid_scaling = {
+        enabled        = true,
+        base_players   = 6,      -- a full group: the group wave size is made for this many
+        per_player_pct = 120,    -- each extra player adds this % of a full-group player's share (100 = exactly even)
+        champion_pct   = 100,    -- champion HP: each extra player adds this % of 1/base_players of its HP (0 = flat)
+        max_hp_mult    = 4.0,    -- mob and champion HP never go past this from party size
+    },
     spawn_per_tick = 4,        -- spawns per second while a wave is arriving (keeps the zone smooth)
     elite_from = 5,            -- first wave that can roll elites
 
