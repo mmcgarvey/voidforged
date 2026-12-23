@@ -1,0 +1,20 @@
+--- a/lua_modules/laststand_config.lua	2026-12-22 16:04:55.721129000 -0600
++++ b/lua_modules/laststand_config.lua	2026-12-22 16:04:55.846410400 -0600
+@@ -115,12 +115,15 @@
+         weekly = 300205,   -- "Champion of the Stand": last week's best solo run
+     },
+ 
+-    -- Best Line of the Week: last week's best tier (any bracket, capped at cap_tier) sets the chest. No run
+-    -- last week = no chest; unclaimed chests don't carry over. Claimed from the Warden.
++    -- Best Line of the Week: last week's best tier (any bracket, capped at cap_tier) sets the chest. No run and no
++    -- event finish last week = no chest; unclaimed chests don't carry over. Claimed from the Warden.
+     chest = {
+         cap_tier       = 500,
+         marks_per_tier = 1,      -- guaranteed marks: capped tier x this
+         rolls_per      = 50,     -- one roll on the pool per this many tiers (tier 500 -> 10 rolls), at least 1
++        -- Event bonus (user 2026-12-22): this many extra rolls per different event finished last week (Herald of
++        -- Events / Herald of Leisure events, vf_weekly_events.lua). Events alone also earn a chest (rolls only). 0 = off.
++        event_rolls    = 0,      -- OFF until the user switches it on (12-22: "queue it switched off for now")
+         -- item id = weight (items from the SQL, 810010-810029)
+         pool = {
+             { item = 810010, weight = 20, name = "Potion of Chronal Insight" },     -- bonus XP

@@ -165,8 +165,12 @@ function event_say(e)
         else
             npc:Say("Will you " .. link("begin") .. " to hold the line? I can also tell you " .. link("how it works") .. " or show you the " .. link("records") .. ".")
         end
-        if ls.chest_for(client:CharacterID()) then
-            npc:Say("Your Best Line of the Week chest is waiting. Shall I hand you your " .. link("chest") .. "?")
+        local ctier, _, cevents = ls.chest_for(client:CharacterID())
+        if ctier then
+            npc:Say((ctier > 0 and "Your Best Line of the Week chest is waiting" or "Your weekly chest is waiting")
+                .. (#cevents > 0 and string.format(", with %d extra roll%s for the events you finished",
+                    #cevents * (cfg.chest.event_rolls or 1), #cevents * (cfg.chest.event_rolls or 1) == 1 and "" or "s") or "")
+                .. ". Shall I hand you your " .. link("chest") .. "?")
         end
         if client:CountItem(REROLL_TOKEN) > 0 then
             npc:Say("You carry a Rift Reroll Token. I can " .. link("reroll") .. " one line of your gear with it.")
@@ -215,8 +219,17 @@ function event_say(e)
     elseif msg:findi("chest") then
         if not ls.claim_chest(client) then
             local wb = ls.week_best(ls.week_now())
-            npc:Say("You have no chest waiting. Each week's best line earns a chest the week after; a week without a run earns nothing."
+            npc:Say("You have no chest waiting. Each week's best line earns a chest the week after"
+                .. (((cfg.chest.event_rolls or 1) > 0) and ", and every different event "
+                .. "you finish for the Heralds of Events and Leisure adds a roll to it, even without a stand. A week with neither earns nothing."
+                or ". A week without a stand earns nothing.")
                 .. (wb and string.format(" This week's best solo line: tier %d by %s.", wb.tier, wb.name) or ""))
+        end
+        local now_events = ls.event_finishes(client:CharacterID(), ls.week_now())
+        if #now_events > 0 then
+            client:Message(15, string.format("Events finished this week (+%d roll%s on next week's chest): %s.",
+                #now_events * (cfg.chest.event_rolls or 1), #now_events * (cfg.chest.event_rolls or 1) == 1 and "" or "s",
+                require("vf_weekly_events").names(now_events)))
         end
 
     elseif msg:findi("^begin") then

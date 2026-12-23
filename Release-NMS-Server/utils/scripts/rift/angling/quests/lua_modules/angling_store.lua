@@ -2,6 +2,9 @@ local json=require("json")
 local C=require("angling_config")
 local F=require("angling_fish")
 local A=require("angling")
+-- Weekly event finishes for the Hold the Line chest (2026-12-22, vf_weekly_events.lua); pcall: optional
+local wk_ok, wkev = pcall(require, "vf_weekly_events")
+if not wk_ok then wkev = nil end
 local S={}
 function S.get(key,default)
   local raw=eq.get_data("vf_angling_"..key)
@@ -72,6 +75,8 @@ function S.pay(c,v,p)
   end
   S.put("log_"..p.id,log)
   if ticket.marks>0 then c:AddAlternateCurrencyValue(C.currency,ticket.marks) end
+  -- finish: aboard until the voyage ended (p.finished), not a late joiner who left early
+  if wkev and p.finished then wkev.mark_finish(c,"angling") end
   S.tell(c,p.score.." points. You earned "..ticket.marks.." marks.")
   S.put(key,nil)
 end

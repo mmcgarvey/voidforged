@@ -1,0 +1,84 @@
+--- a/lua_modules/laststand_core.lua
++++ b/lua_modules/laststand_core.lua
+@@ -22,6 +22,10 @@
+ -- ============================================================================
+ 
+ local cfg  = require("laststand_config")
++-- Event finishes (2026-12-22): +1 chest roll per different event finished last week. pcall: without the file
++-- the chest works as before.
++local wkev_ok, wkev = pcall(require, "vf_weekly_events")
++if not wkev_ok then wkev = nil end
+ local rift = require("rift_core")
+ local APPEARANCES = require("rift_appearances")
+ 
+@@ -772,12 +776,28 @@
+ -- ---------------------------------------------------------------------------- Best Line of the Week
+ function ls.key_claimed(week, char_id) return "htl_claimed_" .. week .. "_" .. char_id end
+ 
+--- Last week's chest for this character: tier (capped), or nil when there is none or it was claimed
++-- Last week's chest for this character: tier (capped; 0 = no Hold the Line run), week, and the events finished
++-- that week (keys, vf_weekly_events). nil when there is no chest or it was claimed. A week with event finishes
++-- but no run still has a chest (event rolls only, user 2026-12-22).
++function ls.event_finishes(char_id, week)
++    if not wkev or (cfg.chest.event_rolls or 1) <= 0 then return {} end
++    return wkev.finishes(char_id, week)
++end
++
+ function ls.chest_for(char_id)
+     local week = ls.week_now() - 1
++    if (eq.get_data(ls.key_claimed(week, char_id)) or "") ~= "" then return nil end
+     local tier = tonumber(eq.get_data(ls.key_my_week(week, char_id)))
+-    if not tier or (eq.get_data(ls.key_claimed(week, char_id)) or "") ~= "" then return nil end
+-    return math.min(tier, cfg.chest.cap_tier), week
++    local events = ls.event_finishes(char_id, week)
++    if not tier and #events == 0 then return nil end
++    return math.min(tier or 0, cfg.chest.cap_tier), week, events
++end
++
++-- Rolls on the pool: from the run (tier / rolls_per, at least 1 when there was a run) plus event_rolls per event
++function ls.chest_rolls(tier, n_events)
++    local ch = cfg.chest
++    local from_run = tier > 0 and math.max(1, math.floor(tier / ch.rolls_per)) or 0
++    return from_run + n_events * (ch.event_rolls or 1), from_run
+ end
+ 
+ local function roll_pool(pool)
+@@ -793,14 +813,15 @@
+ 
+ -- Opens the chest: marks plus rolls on the pool. Items go to the player (SummonItem, bags/cursor).
+ function ls.claim_chest(c)
+-    local tier, week = ls.chest_for(c:CharacterID())
++    local tier, week, events = ls.chest_for(c:CharacterID())
+     if not tier then return false end
+     local ch = cfg.chest
+     eq.set_data(ls.key_claimed(week, c:CharacterID()), tostring(os.time()), tostring(21 * 86400))   -- first: no double claims
+     local marks = tier * ch.marks_per_tier
+-    c:AddAlternateCurrencyValue(cfg.reward.currency_id, marks)
++    if marks > 0 then c:AddAlternateCurrencyValue(cfg.reward.currency_id, marks) end
++    local rolls = ls.chest_rolls(tier, #events)
+     local got = {}
+-    for _ = 1, math.max(1, math.floor(tier / ch.rolls_per)) do
++    for _ = 1, rolls do
+         local e = roll_pool(ch.pool)
+         c:SummonItem(e.item, 1)
+         got[e.name] = (got[e.name] or 0) + 1
+@@ -808,8 +829,17 @@
+     local list = {}
+     for name, n in pairs(got) do list[#list + 1] = (n > 1 and (n .. "x ") or "") .. name end
+     table.sort(list)
+-    c:Message(15, string.format("Best Line of the Week (tier %d): %s %s, and %s.", tier, ls.commas(marks),
+-        cfg.reward.currency_name, table.concat(list, ", ")))
++    local items = #list > 0 and table.concat(list, ", ") or "nothing"
++    if tier > 0 then
++        c:Message(15, string.format("Best Line of the Week (tier %d): %s %s, and %s.", tier, ls.commas(marks),
++            cfg.reward.currency_name, items))
++    else
++        c:Message(15, string.format("Weekly chest (no Hold the Line run last week): %s.", items))
++    end
++    if #events > 0 then
++        c:Message(15, string.format("Events finished last week (+%d roll%s): %s.", #events * (ch.event_rolls or 1),
++            #events * (ch.event_rolls or 1) == 1 and "" or "s", wkev.names(events)))
++    end
+     return true
+ end
+ 

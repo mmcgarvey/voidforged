@@ -6,6 +6,9 @@
 -- ============================================================================
 
 local cfg  = require("seb_config")
+-- Weekly event finishes for the Hold the Line chest (2026-12-22, vf_weekly_events.lua); pcall: optional
+local wk_ok, wkev = pcall(require, "vf_weekly_events")
+if not wk_ok then wkev = nil end
 
 local seb = { cfg = cfg }
 
@@ -698,6 +701,7 @@ local function finish(won)
         local total = m.trakanon + m.in_time + speed
         for _, c in ipairs(clients()) do
             c:AddAlternateCurrencyValue(m.currency_id, total)
+            if wkev then wkev.mark_finish(c, "seb") end   -- finish: inside when Trakanon dies in time
             c:Message(15, string.format("Trakanon falls with %s to spare! You receive %d %s (%d Trakanon + %d in time + %d speed).",
                 mmss(left), total, m.currency_name, m.trakanon, m.in_time, speed))
         end

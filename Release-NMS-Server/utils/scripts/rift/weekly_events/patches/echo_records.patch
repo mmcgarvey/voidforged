@@ -1,0 +1,21 @@
+--- a/lua_modules/echo_records.lua
++++ b/lua_modules/echo_records.lua
+@@ -1,6 +1,9 @@
+ local C=require("duel_echoes_config")
+ local R=require("echo_rules")
+ local json=require("json")
++-- Weekly event finishes for the Hold the Line chest (2026-12-22, vf_weekly_events.lua); pcall: optional
++local wk_ok, wkev = pcall(require, "vf_weekly_events")
++if not wk_ok then wkev = nil end
+ local D={}
+ function D.read(k)
+     local s=eq.get_data("de_"..k)
+@@ -69,6 +72,8 @@
+         for _,key in ipairs({"de_best","de_best_"..r.combo}) do set(key,math.max(get(key),r.wins)) end
+         set(week,get(week)+n)
+         if n>0 then c:AddAlternateCurrencyValue(require("laststand_config").reward.currency_id,n) end
++        -- finish: a ranked run that won at least duel_min_wins rounds (vf_weekly_events RULES)
++        if wkev and (r.wins or 0)>=(wkev.RULES.duel_min_wins or 1) then wkev.mark_finish(c,"duel") end
+     end
+     c:Message(15,string.format("Duel ended (%s). %d wins in %ds. %d Chronal Marks.",r.result,r.wins,r.seconds,n))
+     D.write(k,nil)

@@ -22,6 +22,9 @@ local cfg      = require("exodus_config")
 local report   = require("exodus_report")
 local scale    = require("exodus_scale")
 local pay      = require("exodus_pay")
+-- Weekly event finishes for the Hold the Line chest (2026-12-22, vf_weekly_events.lua); pcall: optional
+local wk_ok, wkev = pcall(require, "vf_weekly_events")
+if not wk_ok then wkev = nil end
 local stages   = require("exodus_stages")
 local director = require("exodus_director")
 local text     = require("exodus_text")
@@ -709,6 +712,13 @@ local function end_run(success, result, rating, seconds)
     local paid = pay_on and guarded("settle", pay.settle, exo, R, success, rating) or {}
     local new_best = false
     if success and pay_on then
+        -- finish: on the roster at a successful escape (pay.finished: in the castle, out the Way Out, or linkdead
+        -- in the grace), by id so members away at the hub count too
+        if wkev then
+            for id, m in pairs(R.roster) do
+                if pay.finished(m) then wkev.mark_finish(client_of(id) or id, "exodus") end
+            end
+        end
         if public then new_best = guarded("record", pay.record, exo, R, rating, seconds) == true end
         for _, c in ipairs(exo.active_clients()) do
             if public then guarded("titles", pay.titles, exo, R, c, rating) end
